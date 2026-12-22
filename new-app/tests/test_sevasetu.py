@@ -248,6 +248,27 @@ def test_multilingual_comparison_and_findings_translation():
     assert "दस्तावेज़ गुणवत्ता चेतावनी" in translate_validation_result(res_obj, "hi")["title"]
 
 
+def test_real_world_so_splitting_and_fallback_patterns(app):
+    from sevasetu.engine.doc_processor import _parse_key_values_from_text
+
+    sample_text = "\n".join([
+        "S/O: Mohammed Abdul Aslam, 4-34, Sundar Nagar, Visakhapatnam",
+        "DOB 15/05/2005",
+        "Male",
+        "Branch Code SBIN0001234",
+        "530001",
+    ])
+    with app.app_context():
+        fields = _parse_key_values_from_text(sample_text, 90.0)
+    by_key = {f.canonical_key: f.value for f in fields if f.canonical_key}
+    assert by_key["father_name"] == "Mohammed Abdul Aslam"
+    assert "4-34, Sundar Nagar" in by_key["address"]
+    assert by_key["date_of_birth"] == "15/05/2005"
+    assert by_key["gender"] == "Male"
+    assert by_key["ifsc_code"] == "SBIN0001234"
+    assert by_key["pin_code"] == "530001"
+
+
 def test_pdf_report_download_and_admin_rbac(client, app):
     # Citizen blocked from admin
     _login(client, "demo@sevasetu.ai", "Demo@123")
