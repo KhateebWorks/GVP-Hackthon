@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Translations — Admin{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem;">
+      <h1 class="section-title" style="margin:0;">Multilingual UI Translations</h1>
+      <a class="btn btn-outline btn-sm" href="{{ url_for('admin.index') }}">&larr; Back to Admin</a>
+    </div>
+    <div style="display:flex;gap:0.5rem;margin-bottom:1rem;">
+      <a class="btn {% if lang_filter == 'en' %}btn-navy{% else %}btn-outline{% endif %} btn-sm" href="{{ url_for('admin.translations', lang='en') }}">English</a>
+      <a class="btn {% if lang_filter == 'te' %}btn-navy{% else %}btn-outline{% endif %} btn-sm" href="{{ url_for('admin.translations', lang='te') }}">తెలుగు</a>
+      <a class="btn {% if lang_filter == 'hi' %}btn-navy{% else %}btn-outline{% endif %} btn-sm" href="{{ url_for('admin.translations', lang='hi') }}">हिन्दी</a>
+    </div>
+    <div class="card" style="margin-bottom:1.25rem;">
+      <form method="post" class="grid grid-4" style="gap:0.65rem;align-items:end;">
+        <div><label class="form-label">Language</label><select name="lang_code" class="form-control"><option value="en">English</option><option value="te">Telugu</option><option value="hi">Hindi</option></select></div>
+        <div><label class="form-label">Key</label><input type="text" name="t_key" class="form-control" required></div>
+        <div><label class="form-label">Translated Value</label><input type="text" name="t_value" class="form-control" required></div>
+        <div><button type="submit" class="btn btn-primary" style="width:100%;">Save</button></div>
+      </form>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Key</th><th>Value ({{ lang_filter }})</th></tr></thead>
+          <tbody>
+            {% for r in rows %}<tr><td><code>{{ r.t_key }}</code></td><td>{{ r.t_value }}</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

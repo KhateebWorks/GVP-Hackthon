@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Semantic Field Aliases — Admin{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem;">
+      <div>
+        <h1 class="section-title" style="margin-bottom:0.15rem;">Semantic Field-Mapping Aliases</h1>
+        <p style="margin:0;color:var(--muted);">Configure how form &amp; document labels map to canonical internal field keys.</p>
+      </div>
+      <a class="btn btn-outline btn-sm" href="{{ url_for('admin.index') }}">&larr; Back to Admin</a>
+    </div>
+
+    <div class="card" style="margin-bottom:1.25rem;">
+      <h3 style="margin-bottom:0.75rem;">Add New Alias Mapping</h3>
+      <form method="post" class="grid grid-4" style="gap:0.65rem;align-items:end;">
+        <div><label class="form-label">Canonical Key</label><input type="text" name="canonical_key" class="form-control" placeholder="e.g., applicant_name" required></div>
+        <div><label class="form-label">Alias Label</label><input type="text" name="alias_label" class="form-control" placeholder="e.g., Name of Candidate" required></div>
+        <div><label class="form-label">Confidence</label><select name="confidence" class="form-control"><option value="confirmed">confirmed</option><option value="ambiguous">ambiguous (Needs Review)</option></select></div>
+        <div><button type="submit" class="btn btn-primary" style="width:100%;">Add Alias</button></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Canonical Key</th><th>Alias Label</th><th>Confidence</th><th>Version</th><th>Notes</th></tr></thead>
+          <tbody>
+            {% for a in aliases %}
+              <tr>
+                <td><code>{{ a.canonical_key }}</code></td>
+                <td><strong>{{ a.alias_label }}</strong></td>
+                <td><span class="badge {% if a.confidence == 'confirmed' %}badge-match{% else %}badge-ambiguous{% endif %}">{{ a.confidence }}</span></td>
+                <td>v{{ a.alias_version }}</td>
+                <td style="font-size:0.82rem;color:var(--muted);">{{ a.notes or '—' }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

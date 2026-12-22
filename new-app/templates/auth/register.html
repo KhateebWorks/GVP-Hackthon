@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Register — SevaSetu AI{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:480px;">
+    <div class="card">
+      <h1 class="section-title" style="font-size:1.45rem;">Create Your Account</h1>
+      <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1.15rem;">Start validating public-service applications before submission.</p>
+      <form method="post">
+        <div class="form-group">
+          <label class="form-label" for="full_name">Full Name</label>
+          <input type="text" id="full_name" name="full_name" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input type="email" id="email" name="email" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="phone">Mobile Number (Optional)</label>
+          <input type="tel" id="phone" name="phone" class="form-control" placeholder="10-digit mobile number">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" id="password" name="password" class="form-control" minlength="6" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="confirm_password">Confirm Password</label>
+          <input type="password" id="confirm_password" name="confirm_password" class="form-control" minlength="6" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
+      </form>
+      <p style="text-align:center;margin-top:1rem;font-size:0.88rem;">Already registered? <a href="{{ url_for('auth.login') }}">Login</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

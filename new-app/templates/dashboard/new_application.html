@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}New Validation — SevaSetu AI{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:900px;">
+    <h1 class="section-title">Start a New Pre-Submission Validation</h1>
+    <p class="section-sub">Step 1: Choose a service. Step 2: Enter your application details dynamically.</p>
+
+    {% if not selected_service %}
+      <div class="grid grid-3">
+        {% for svc in services %}
+          <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <span class="badge badge-indigo">{{ svc.category.name }}</span>
+              <h3 style="margin-top:0.5rem;">{{ svc.name }}</h3>
+              <p>{{ svc.short_description }}</p>
+            </div>
+            <div style="margin-top:1rem;">
+              <a class="btn btn-primary btn-sm" href="{{ url_for('dashboard.new_application', service=svc.slug) }}">Select Service &rarr;</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card" style="margin-bottom:1.25rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+        <div>
+          <span class="badge badge-teal">{{ selected_service.category.name }} · Rules v{{ selected_service.current_version }}</span>
+          <h2 style="margin:0.35rem 0 0.15rem;color:var(--navy);">{{ selected_service.name }}</h2>
+          <p style="margin:0;color:var(--muted);font-size:0.88rem;">{{ selected_service.eligibility_summary }}</p>
+        </div>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('dashboard.new_application') }}">Change Service</a>
+      </div>
+
+      <form method="post" class="card">
+        <input type="hidden" name="service_id" value="{{ selected_service.id }}">
+        {% set ns = namespace(cur_sec='') %}
+        <div class="grid grid-2">
+          {% for f in selected_service.fields %}
+            {% if f.section != ns.cur_sec %}
+              {% set ns.cur_sec = f.section %}
+              <div style="grid-column:1 / -1;border-bottom:1px solid var(--border);padding-bottom:0.35rem;margin-top:0.65rem;">
+                <h3 style="margin:0;color:var(--indigo);font-size:1rem;">{{ f.section }}</h3>
+              </div>
+            {% endif %}
+            <div class="form-group" style="{% if f.field_type == 'textarea' %}grid-column:1 / -1;{% endif %}">
+              <label class="form-label" for="f_{{ f.field_key }}">
+                {{ f.label }} {% if f.is_required %}<span style="color:var(--danger);">*</span>{% endif %}
+              </label>
+              {% if f.field_type == 'select' %}
+                <select id="f_{{ f.field_key }}" name="field_{{ f.field_key }}" class="form-control">
+                  <option value="">— Select —</option>
+                  {% for opt in (f.options_json or []) %}
+                    <option value="{{ opt }}">{{ opt }}</option>
+                  {% endfor %}
+                </select>
+              {% elif f.field_type == 'textarea' %}
+                <textarea id="f_{{ f.field_key }}" name="field_{{ f.field_key }}" class="form-control" rows="2" placeholder="{{ f.placeholder or '' }}"></textarea>
+              {% else %}
+                <input type="{{ f.field_type }}" id="f_{{ f.field_key }}" name="field_{{ f.field_key }}" class="form-control" placeholder="{{ f.placeholder or '' }}">
+              {% endif %}
+              {% if f.help_text %}<div class="form-help">{{ f.help_text }}</div>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1.25rem;">
+          <button type="submit" name="action" value="save_and_validate" class="btn btn-primary">Save &amp; Validate Now</button>
+          <button type="submit" name="action" value="save_draft" class="btn btn-outline">Save Draft Only</button>
+        </div>
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

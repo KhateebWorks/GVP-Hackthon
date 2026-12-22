@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Login — SevaSetu AI{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:460px;">
+    <div class="card">
+      <h1 class="section-title" style="font-size:1.45rem;">Sign In to SevaSetu AI</h1>
+      <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1.15rem;">Access your validation dashboard and saved drafts.</p>
+      <form method="post">
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input type="email" id="email" name="email" class="form-control" required autofocus>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" id="password" name="password" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Login</button>
+      </form>
+      <div class="alert alert-info" style="margin-top:1.1rem;font-size:0.82rem;margin-bottom:0;">
+        <strong>Demo Accounts:</strong><br>
+        Citizen: <code>demo@sevasetu.ai</code> / <code>Demo@123</code><br>
+        Admin: <code>admin@sevasetu.ai</code> / <code>Admin@123</code>
+      </div>
+      <p style="text-align:center;margin-top:1rem;font-size:0.88rem;">Don't have an account? <a href="{{ url_for('auth.register') }}">Register</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

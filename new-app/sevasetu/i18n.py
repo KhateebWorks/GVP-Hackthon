@@ -1,0 +1,479 @@
+"""Multilingual UI translation helper (English, Telugu, Hindi).
+
+Validation decisions remain 100% deterministic and independent of translation.
+Dynamic titles, explanations, badges, and recommended actions are translated at render time.
+"""
+import re
+from flask import session
+
+DEFAULT_TRANSLATIONS = {
+    "en": {
+        "brand_tagline": "Smarter Validation. Better Applications. Zero Avoidable Errors.",
+        "nav_home": "Home",
+        "nav_services": "Services",
+        "nav_how_it_works": "How It Works",
+        "nav_features": "Features",
+        "nav_about": "About",
+        "nav_dashboard": "Dashboard",
+        "nav_admin": "Admin",
+        "nav_login": "Login",
+        "nav_register": "Register",
+        "nav_logout": "Logout",
+        "cta_validate": "Validate Your Application",
+        "cta_explore": "Explore Services",
+        "disclaimer_short": "Pre-submission validation assistant only. Does not replace official government portals or guarantee approval.",
+        "hero_title": "Catch Avoidable Errors Before You Submit",
+        "hero_subtitle": "SevaSetu AI reads your supporting documents, compares them semantically against your application data, explains every mismatch clearly, and keeps every correction under your control.",
+        "dashboard_welcome": "Welcome back",
+        "total_apps": "Total Applications",
+        "draft_apps": "Drafts",
+        "validated_apps": "Recently Validated",
+        "attention_apps": "Needs Attention",
+        "btn_new_app": "Start New Validation",
+        "btn_revalidate": "Revalidate",
+        "btn_upload_doc": "Upload Document",
+        "btn_download_pdf": "Download PDF Report",
+        "assistant_title": "SevaSetu AI Assistant",
+        "assistant_placeholder": "Ask why an error occurred, what a field means, or which document is needed...",
+        # Semantic Field Comparison Matrix
+        "cmp_matrix_title": "Semantic Field Comparison Matrix",
+        "cmp_col_type": "Type",
+        "cmp_col_canonical": "Canonical Field",
+        "cmp_col_source_a": "Source A (Original Label)",
+        "cmp_col_source_b": "Source B (Original Label)",
+        "cmp_col_result": "Result",
+        "cmp_col_explanation": "Explanation",
+        "cmp_empty": "Upload a supporting document and click Revalidate to see semantic field comparisons.",
+        "cmp_source_form": "Application Form",
+        # Validation Findings
+        "val_findings_title": "Validation Findings (Prioritized)",
+        "val_col_severity": "Severity",
+        "val_col_status": "Status",
+        "val_col_issue": "Issue",
+        "val_col_action": "Recommended Action",
+        "val_empty": "Click Revalidate to run validation rules.",
+        "report_issues_title": "Detected Issues & Checks",
+        "report_cmp_title": "Cross-Document Comparisons",
+        "report_cmp_empty": "No cross-document comparisons in this validation session.",
+        # Badges
+        "badge_manual_vs_doc": "MANUAL VS DOC",
+        "badge_doc_vs_doc": "DOC VS DOC",
+        "badge_banking": "BANKING",
+        "badge_match": "MATCH",
+        "badge_mismatch": "MISMATCH",
+        "badge_review": "REVIEW",
+        "badge_unverified": "UNVERIFIED",
+        "badge_valid": "VALID",
+        "badge_invalid": "INVALID",
+        "badge_missing": "MISSING",
+        "badge_warning": "WARNING",
+        "badge_critical": "CRITICAL",
+        "badge_high": "HIGH",
+        "badge_medium": "MEDIUM",
+        "badge_low": "LOW",
+        "badge_info": "INFO",
+    },
+    "te": {
+        "brand_tagline": "తెలివైన ధృవీకరణ. మెరుగైన దరఖాస్తులు. నివారించదగిన లోపాలు లేకుండా.",
+        "nav_home": "హోమ్",
+        "nav_services": "సేవలు",
+        "nav_how_it_works": "ఎలా పనిచేస్తుంది",
+        "nav_features": "ఫీచర్లు",
+        "nav_about": "గురించి",
+        "nav_dashboard": "డాష్‌బోర్డ్",
+        "nav_admin": "అడ్మిన్",
+        "nav_login": "లాగిన్",
+        "nav_register": "నమోదు",
+        "nav_logout": "లాగ్‌అవుట్",
+        "cta_validate": "మీ దరఖాస్తును ధృవీకరించండి",
+        "cta_explore": "సేవలను చూడండి",
+        "disclaimer_short": "ఇది సమర్పణకు ముందు ధృవీకరణ సహాయకం మాత్రమే. అధికారిక ప్రభుత్వ పోర్టల్‌లకు ప్రత్యామ్నాయం కాదు.",
+        "hero_title": "దరఖాస్తు సమర్పించే ముందే లోపాలను గుర్తించండి",
+        "hero_subtitle": "సేవాసేతు AI మీ పత్రాలను చదివి, మీరు నమోదు చేసిన వివరాలతో పోల్చి, ప్రతి తేడాను సరళంగా వివరిస్తుంది.",
+        "dashboard_welcome": "తిరిగి స్వాగతం",
+        "total_apps": "మొత్తం దరఖాస్తులు",
+        "draft_apps": "డ్రాఫ్ట్‌లు",
+        "validated_apps": "ధృవీకరించినవి",
+        "attention_apps": "శ్రద్ధ అవసరమైనవి",
+        "btn_new_app": "కొత్త ధృవీకరణ ప్రారంభించండి",
+        "btn_revalidate": "మళ్లీ ధృవీకరించండి",
+        "btn_upload_doc": "పత్రం అప్‌లోడ్ చేయండి",
+        "btn_download_pdf": "PDF నివేదిక డౌన్‌లోడ్",
+        "assistant_title": "సేవాసేతు AI సహాయకుడు",
+        "assistant_placeholder": "లోపం ఎందుకు వచ్చిందో లేదా ఏ పత్రం అవసరమో అడగండి...",
+        # Semantic Field Comparison Matrix
+        "cmp_matrix_title": "సెమాంటిక్ ఫీల్డ్ పోలిక పట్టిక",
+        "cmp_col_type": "రకం",
+        "cmp_col_canonical": "క్యానోనికల్ ఫీల్డ్",
+        "cmp_col_source_a": "మూలం A (అసలు లేబుల్)",
+        "cmp_col_source_b": "మూలం B (అసలు లేబుల్)",
+        "cmp_col_result": "ఫలితం",
+        "cmp_col_explanation": "వివరణ",
+        "cmp_empty": "సెమాంటిక్ ఫీల్డ్ పోలికలను చూడటానికి పత్రాన్ని అప్‌లోడ్ చేసి 'మళ్లీ ధృవీకరించండి' పై క్లిక్ చేయండి.",
+        "cmp_source_form": "దరఖాస్తు ఫారమ్",
+        # Validation Findings
+        "val_findings_title": "ధృవీకరణ ఫలితాలు (ప్రాధాన్యత క్రమంలో)",
+        "val_col_severity": "తీవ్రత",
+        "val_col_status": "స్థితి",
+        "val_col_issue": "సమస్య",
+        "val_col_action": "సూచించిన చర్య",
+        "val_empty": "ధృవీకరణ నియమాలను అమలు చేయడానికి 'మళ్లీ ధృవీకరించండి' పై క్లిక్ చేయండి.",
+        "report_issues_title": "గుర్తించిన సమస్యలు & తనిఖీలు",
+        "report_cmp_title": "పత్రాల మధ్య పోలికలు",
+        "report_cmp_empty": "ఈ ధృవీకరణ సెషన్‌లో పత్రాల మధ్య పోలికలు లేవు.",
+        # Badges
+        "badge_manual_vs_doc": "ఫారమ్ vs పత్రం",
+        "badge_doc_vs_doc": "పత్రం vs పత్రం",
+        "badge_banking": "బ్యాంకింగ్",
+        "badge_match": "సరిపోయింది",
+        "badge_mismatch": "సరిపోలలేదు",
+        "badge_review": "సమీక్ష అవసరం",
+        "badge_unverified": "ధృవీకరించబడలేదు",
+        "badge_valid": "సరైనది",
+        "badge_invalid": "తప్పు",
+        "badge_missing": "లోపించింది",
+        "badge_warning": "హెచ్చరిక",
+        "badge_critical": "క్లిష్టమైనది",
+        "badge_high": "అధికం",
+        "badge_medium": "మధ్యస్థం",
+        "badge_low": "తక్కువ",
+        "badge_info": "సమాచారం",
+    },
+    "hi": {
+        "brand_tagline": "स्मार्ट सत्यापन। बेहतर आवेदन। शून्य टालने योग्य त्रुटियां।",
+        "nav_home": "होम",
+        "nav_services": "सेवाएं",
+        "nav_how_it_works": "यह कैसे काम करता है",
+        "nav_features": "विशेषताएं",
+        "nav_about": "परिचय",
+        "nav_dashboard": "डैशबोर्ड",
+        "nav_admin": "एडमिन",
+        "nav_login": "लॉगिन",
+        "nav_register": "पंजीकरण",
+        "nav_logout": "लॉगआउट",
+        "cta_validate": "अपना आवेदन सत्यापित करें",
+        "cta_explore": "सेवाएं देखें",
+        "disclaimer_short": "यह केवल पूर्व-प्रस्तुति सत्यापन सहायक है। यह आधिकारिक सरकारी पोर्टल का विकल्प नहीं है।",
+        "hero_title": "आवेदन जमा करने से पहले टालने योग्य त्रुटियां पकड़ें",
+        "hero_subtitle": "सेवासेतु AI आपके दस्तावेज़ों को पढ़ता है, आपके दर्ज विवरणों से उनकी तुलना करता है, और हर अंतर को सरल भाषा में समझाता है।",
+        "dashboard_welcome": "वापसी पर स्वागत है",
+        "total_apps": "कुल आवेदन",
+        "draft_apps": "ड्राफ्ट",
+        "validated_apps": "सत्यापित आवेदन",
+        "attention_apps": "ध्यान आवश्यक",
+        "btn_new_app": "नया सत्यापन शुरू करें",
+        "btn_revalidate": "पुनः सत्यापित करें",
+        "btn_download_pdf": "PDF रिपोर्ट डाउनलोड करें",
+        "btn_upload_doc": "दस्तावेज़ अपलोड करें",
+        "assistant_title": "सेवासेतु AI सहायक",
+        "assistant_placeholder": "त्रुटि क्यों आई या कौन सा दस्तावेज़ चाहिए, पूछें...",
+        # Semantic Field Comparison Matrix
+        "cmp_matrix_title": "सेमांटिक फ़ील्ड तुलना मैट्रिक्स",
+        "cmp_col_type": "प्रकार",
+        "cmp_col_canonical": "कैनोनिकल फ़ील्ड",
+        "cmp_col_source_a": "स्रोत A (मूल लेबल)",
+        "cmp_col_source_b": "स्रोत B (मूल लेबल)",
+        "cmp_col_result": "परिणाम",
+        "cmp_col_explanation": "व्याख्या",
+        "cmp_empty": "सेमांटिक फ़ील्ड तुलना देखने के लिए दस्तावेज़ अपलोड करें और 'पुनः सत्यापित करें' पर क्लिक करें।",
+        "cmp_source_form": "आवेदन फ़ॉर्म",
+        # Validation Findings
+        "val_findings_title": "सत्यापन निष्कर्ष (प्राथमिकता के अनुसार)",
+        "val_col_severity": "गंभीरता",
+        "val_col_status": "स्थिति",
+        "val_col_issue": "समस्या",
+        "val_col_action": "अनुशंसित कार्रवाई",
+        "val_empty": "सत्यापन नियम चलाने के लिए 'पुनः सत्यापित करें' पर क्लिक करें।",
+        "report_issues_title": "पहचानी गई समस्याएं और जांच",
+        "report_cmp_title": "दस्तावेज़ तुलना",
+        "report_cmp_empty": "इस सत्यापन सत्र में कोई दस्तावेज़ तुलना नहीं है।",
+        # Badges
+        "badge_manual_vs_doc": "फ़ॉर्म बनाम दस्तावेज़",
+        "badge_doc_vs_doc": "दस्तावेज़ बनाम दस्तावेज़",
+        "badge_banking": "बैंकिंग",
+        "badge_match": "मेल खाता है",
+        "badge_mismatch": "मेल नहीं खाता",
+        "badge_review": "समीक्षा आवश्यक",
+        "badge_unverified": "असत्यापित",
+        "badge_valid": "मान्य",
+        "badge_invalid": "अमान्य",
+        "badge_missing": "अनुपलब्ध",
+        "badge_warning": "चेतावनी",
+        "badge_critical": "गंभीर",
+        "badge_high": "उच्च",
+        "badge_medium": "मध्यम",
+        "badge_low": "निम्न",
+        "badge_info": "जानकारी",
+    },
+}
+
+LANG_NAMES = {"en": "English", "te": "తెలుగు", "hi": "हिन्दी"}
+
+
+def get_current_lang() -> str:
+    lang = session.get("lang", "en")
+    return lang if lang in ("en", "te", "hi") else "en"
+
+
+def translate(key: str, lang: str | None = None, db_overrides: dict | None = None) -> str:
+    lang = lang or get_current_lang()
+    if db_overrides and key in db_overrides:
+        return db_overrides[key]
+    return DEFAULT_TRANSLATIONS.get(lang, {}).get(
+        key, DEFAULT_TRANSLATIONS["en"].get(key, key)
+    )
+
+
+def translate_badge(value: str | None, lang: str | None = None) -> str:
+    lang = lang or get_current_lang()
+    if not value:
+        return ""
+    norm = str(value).lower().strip().replace(" ", "_")
+    key = f"badge_{norm}"
+    if key in DEFAULT_TRANSLATIONS.get(lang, {}):
+        return DEFAULT_TRANSLATIONS[lang][key]
+    return str(value).replace("_", " ").upper()
+
+
+def _translate_reason_suffix(text: str, lang: str) -> str:
+    """Translate standard comparison reason sentences into Telugu or Hindi."""
+    if not text or lang == "en":
+        return text
+
+    m_sim = re.search(r"Possible spelling/initial variation \((\d+(?:\.\d+)?)% similar\)\. Please verify manually\.", text)
+    if m_sim:
+        pct = m_sim.group(1)
+        if lang == "te":
+            return f"అక్షరక్రమం/ఇనీషియల్ తేడా ఉండవచ్చు ({pct}% సారూప్యత). దయచేసి స్వయంగా పరిశీలించండి."
+        return f"वर्तनी/इनिशियल में अंतर संभव है ({pct}% समानता)। कृपया मैन्युअल रूप से सत्यापित करें।"
+
+    m_diff = re.search(r"Names differ significantly \((\d+(?:\.\d+)?)% similar\)\.", text)
+    if m_diff:
+        pct = m_diff.group(1)
+        if lang == "te":
+            return f"పేర్లు గణనీయంగా భిన్నంగా ఉన్నాయి ({pct}% సారూప్యత)."
+        return f"नामों में काफी अंतर है ({pct}% समानता)।"
+
+    m_dates = re.search(r"Dates differ \(([^)]+) vs ([^)]+)\)\.", text)
+    if m_dates:
+        a, b = m_dates.group(1), m_dates.group(2)
+        if lang == "te":
+            return f"తేదీలు భిన్నంగా ఉన్నాయి ({a} vs {b})."
+        return f"तिथियां भिन्न हैं ({a} बनाम {b})।"
+
+    m_gen = re.search(r"Values differ \((\d+(?:\.\d+)?)% similar\)\.", text)
+    if m_gen:
+        pct = m_gen.group(1)
+        if lang == "te":
+            return f"విలువలు భిన్నంగా ఉన్నాయి ({pct}% సారూప్యత)."
+        return f"मान भिन्न हैं ({pct}% समानता)।"
+
+    if "Values match after case, spacing, and punctuation normalization." in text:
+        return (
+            "కేస్, స్పేసింగ్ మరియు విరామ చిహ్నాల సాధారణీకరణ తర్వాత విలువలు సరిపోయాయి."
+            if lang == "te"
+            else "केस, स्पेसिंग और विराम चिह्नों के मानकीकरण के बाद मान मेल खाते हैं।"
+        )
+    if "Normalized dates match identically." in text:
+        return (
+            "సాధారణీకరించిన తేదీలు సరిగ్గా సరిపోయాయి."
+            if lang == "te"
+            else "मानकीकृत तिथियां पूरी तरह मेल खाती हैं।"
+        )
+    if "Normalized mobile numbers match." in text:
+        return (
+            "సాధారణీకరించిన మొబైల్ నంబర్లు సరిపోయాయి."
+            if lang == "te"
+            else "मानकीकृत मोबाइल नंबर मेल खाते हैं।"
+        )
+    if "Field label mapping is ambiguous" in text:
+        return (
+            "ఫీల్డ్ లేబుల్ మ్యాపింగ్ అస్పష్టంగా ఉంది. దయచేసి స్వయంగా సమీక్షించండి."
+            if lang == "te"
+            else "फ़ील्ड लेबल मैपिंग अस्पष्ट है। कृपया मैन्युअल रूप से समीक्षा करें।"
+        )
+    if "IFSC codes match." in text:
+        return "IFSC కోడ్‌లు సరిపోయాయి." if lang == "te" else "IFSC कोड मेल खाते हैं।"
+    if "IFSC codes differ." in text:
+        return "IFSC కోడ్‌లు భిన్నంగా ఉన్నాయి." if lang == "te" else "IFSC कोड भिन्न हैं।"
+    if "Normalized numeric values match." in text:
+        return (
+            "సాధారణీకరించిన సంఖ్యా విలువలు సరిపోయాయి."
+            if lang == "te"
+            else "मानकीकृत संख्यात्मक मान मेल खाते हैं।"
+        )
+    if "Numeric values differ." in text:
+        return "సంఖ్యా విలువలు భిన్నంగా ఉన్నాయి." if lang == "te" else "संख्यात्मक मान भिन्न हैं।"
+    return text
+
+
+def translate_comparison(cmp_obj, lang: str | None = None) -> dict:
+    """Return localized display strings for a FieldComparison object while preserving original labels/values."""
+    lang = lang or get_current_lang()
+    src_a_name = (
+        translate("cmp_source_form", lang)
+        if cmp_obj.source_a_name == "Application Form"
+        else cmp_obj.source_a_name
+    )
+    if lang == "en":
+        return {
+            "source_a_name": src_a_name,
+            "explanation": cmp_obj.explanation or "",
+        }
+
+    # Build localized explanation using the comparison metadata directly
+    if cmp_obj.comparison_type == "doc_vs_doc":
+        if lang == "te":
+            head = (
+                f"క్యానోనికల్ ఫీల్డ్ '{cmp_obj.canonical_key}' కోసం అప్‌లోడ్ చేసిన పత్రాల మధ్య విభేదం: "
+                f"{cmp_obj.source_a_name} ({cmp_obj.source_a_label}: '{cmp_obj.source_a_value}') vs "
+                f"{cmp_obj.source_b_name} ({cmp_obj.source_b_label}: '{cmp_obj.source_b_value}')."
+            )
+        else:
+            head = (
+                f"कैनोनिकल फ़ील्ड '{cmp_obj.canonical_key}' के लिए अपलोड किए गए दस्तावेज़ों में अंतर: "
+                f"{cmp_obj.source_a_name} ({cmp_obj.source_a_label}: '{cmp_obj.source_a_value}') बनाम "
+                f"{cmp_obj.source_b_name} ({cmp_obj.source_b_label}: '{cmp_obj.source_b_value}')।"
+            )
+    else:
+        if lang == "te":
+            head = (
+                f"మీ దరఖాస్తులోని '{cmp_obj.source_a_label}' ను {cmp_obj.source_b_name} లోని '{cmp_obj.source_b_label}' తో పోల్చాము, "
+                f"ఎందుకంటే రెండూ '{cmp_obj.canonical_key}' క్యానోనికల్ ఫీల్డ్‌కు మ్యాప్ అవుతాయి (alias v{cmp_obj.alias_version})."
+            )
+        else:
+            head = (
+                f"आपके आवेदन के '{cmp_obj.source_a_label}' की तुलना {cmp_obj.source_b_name} के '{cmp_obj.source_b_label}' से की गई, "
+                f"क्योंकि दोनों कैनोनिकल फ़ील्ड '{cmp_obj.canonical_key}' से मैप होते हैं (alias v{cmp_obj.alias_version})।"
+            )
+
+    tail = _translate_reason_suffix(cmp_obj.explanation or "", lang)
+    if tail == (cmp_obj.explanation or ""):
+        tail = ""
+    return {
+        "source_a_name": src_a_name,
+        "explanation": f"{head} {tail}".strip(),
+    }
+
+
+def translate_validation_result(r, lang: str | None = None) -> dict:
+    """Return localized title, message, and recommended_action for a ValidationResult row."""
+    lang = lang or get_current_lang()
+    title = r.title or ""
+    msg = r.message or ""
+    action = r.recommended_action or ""
+    if lang == "en":
+        return {"title": title, "message": msg, "recommended_action": action}
+
+    # --- Titles ---
+    if title.startswith("Document Quality Alert: "):
+        fname = title.replace("Document Quality Alert: ", "", 1)
+        title = f"పత్రం నాణ్యత హెచ్చరిక: {fname}" if lang == "te" else f"दस्तावेज़ गुणवत्ता चेतावनी: {fname}"
+    elif title.startswith("Valid Field: "):
+        lbl = title.replace("Valid Field: ", "", 1)
+        title = f"సరైన ఫీల్డ్: {lbl}" if lang == "te" else f"मान्य फ़ील्ड: {lbl}"
+    elif title.startswith("Missing Required Field: "):
+        lbl = title.replace("Missing Required Field: ", "", 1)
+        title = f"తప్పనిసరి ఫీల్డ్ లోపించింది: {lbl}" if lang == "te" else f"आवश्यक फ़ील्ड अनुपलब्ध: {lbl}"
+    elif title.startswith("Missing Mandatory Document: "):
+        lbl = title.replace("Missing Mandatory Document: ", "", 1)
+        title = f"తప్పనిసరి పత్రం లోపించింది: {lbl}" if lang == "te" else f"अनिवार्य दस्तावेज़ अनुपलब्ध: {lbl}"
+    elif title.startswith("Optional Document: "):
+        lbl = title.replace("Optional Document: ", "", 1)
+        title = f"ఐచ్ఛిక పత్రం: {lbl}" if lang == "te" else f"वैकल्पिक दस्तावेज़: {lbl}"
+    elif title.startswith("Validation Failed: "):
+        lbl = title.replace("Validation Failed: ", "", 1)
+        title = f"ధృవీకరణ విఫలమైంది: {lbl}" if lang == "te" else f"सत्यापन विफल: {lbl}"
+    elif title.startswith("Format Valid: "):
+        lbl = title.replace("Format Valid: ", "", 1)
+        title = f"ఫార్మాట్ సరైనది: {lbl}" if lang == "te" else f"प्रारूप मान्य: {lbl}"
+    elif title.endswith(" Needs Review"):
+        lbl = title[:-len(" Needs Review")]
+        title = f"{lbl} సమీక్ష అవసరం" if lang == "te" else f"{lbl} समीक्षा आवश्यक"
+    elif title.endswith(" Mismatch"):
+        lbl = title[:-len(" Mismatch")]
+        title = f"{lbl} సరిపోలలేదు" if lang == "te" else f"{lbl} मेल नहीं खाता"
+    elif title.startswith("Multi-Document Conflict: "):
+        lbl = title.replace("Multi-Document Conflict: ", "", 1)
+        title = f"బహుళ పత్రాల విభేదం: {lbl}" if lang == "te" else f"बहु-दस्तावेज़ अंतर: {lbl}"
+
+    # --- Messages ---
+    if "No embedded text layer found in PDF" in msg:
+        msg = (
+            "PDF లో టెక్స్ట్ లేయర్ కనుగొనబడలేదు (ఇది స్కాన్ చేసిన చిత్రం కావచ్చు). దయచేసి టెక్స్ట్-సెర్చబుల్ PDF లేదా స్పష్టమైన JPG/PNG స్కాన్ అప్‌లోడ్ చేయండి."
+            if lang == "te"
+            else "PDF में टेक्स्ट लेयर नहीं मिली (यह स्कैन की गई छवि हो सकती है)। कृपया टेक्स्ट-सर्च करने योग्य PDF या स्पष्ट JPG/PNG स्कैन अपलोड करें।"
+        )
+    elif "is blurry or difficult to read" in msg:
+        msg = (
+            "మీరు అప్‌లోడ్ చేసిన పత్రం మసకగా లేదా చదవడానికి కష్టంగా ఉంది. దయచేసి స్పష్టమైన కాపీని అప్‌లోడ్ చేయండి."
+            if lang == "te"
+            else "आपका अपलोड किया गया दस्तावेज़ धुंधला या पढ़ने में कठिन है। कृपया स्पष्ट संस्करण अपलोड करें।"
+        )
+    elif "is present and uses a valid calendar date." in msg:
+        lbl = msg.split("'", 2)[1] if "'" in msg else ""
+        msg = (
+            f"'{lbl}' నమోదు చేయబడింది మరియు సరైన క్యాలెండర్ తేదీ ఫార్మాట్‌లో ఉంది."
+            if lang == "te"
+            else f"'{lbl}' दर्ज है और मान्य कैलेंडर तिथि प्रारूप में है।"
+        )
+    elif "is populated and passed format checks." in msg:
+        lbl = msg.split("'", 2)[1] if "'" in msg else ""
+        msg = (
+            f"'{lbl}' నమోదు చేయబడింది మరియు ఫార్మాట్ తనిఖీల్లో ఉత్తీర్ణమైంది."
+            if lang == "te"
+            else f"'{lbl}' भरा गया है और प्रारूप जांच में पास हो गया है।"
+        )
+    elif "has not been uploaded yet." in msg:
+        doc = msg.replace(" has not been uploaded yet.", "").strip()
+        msg = f"{doc} ఇంకా అప్‌లోడ్ చేయబడలేదు." if lang == "te" else f"{doc} अभी तक अपलोड नहीं किया गया है।"
+    elif msg.startswith("Application '") and " vs " in msg:
+        m = re.match(r"Application '([^']*)' vs (.+?) '([^']*)' \(([^)]+)\)\.", msg)
+        if m:
+            va, doc_lbl, vb, res = m.groups()
+            res_tr = translate_badge(res, lang)
+            msg = (
+                f"దరఖాస్తు '{va}' vs {doc_lbl} '{vb}' ({res_tr})."
+                if lang == "te"
+                else f"आवेदन '{va}' बनाम {doc_lbl} '{vb}' ({res_tr})।"
+            )
+
+    # --- Recommended Actions ---
+    if action == "Upload a clearer, well-lit scan or text-searchable PDF.":
+        action = (
+            "స్పష్టమైన, మంచి వెలుతురు గల స్కాన్ లేదా టెక్స్ట్-సెర్చబుల్ PDF ను అప్‌లోడ్ చేయండి."
+            if lang == "te"
+            else "स्पष्ट, अच्छी रोशनी वाला स्कैन या टेक्स्ट-सर्च करने योग्य PDF अपलोड करें।"
+        )
+    elif action == "No action needed unless it differs from your supporting documents.":
+        action = (
+            "మీ సహాయక పత్రాలతో విభేదించకపోతే ఎటువంటి చర్య అవసరం లేదు."
+            if lang == "te"
+            else "यदि यह आपके सहायक दस्तावेज़ों से भिन्न नहीं है तो किसी कार्रवाई की आवश्यकता नहीं है।"
+        )
+    elif action == "No action required.":
+        action = "ఎటువంటి చర్య అవసరం లేదు." if lang == "te" else "किसी कार्रवाई की आवश्यकता नहीं है।"
+    elif action.startswith("Compare your original ") and " and confirm which value is correct." in action:
+        m = re.match(r"Compare your original (.+?) with your application entry and confirm which value is correct\.", action)
+        if m:
+            doc_lbl = m.group(1)
+            action = (
+                f"మీ అసలు {doc_lbl} ను మీ దరఖాస్తు వివరాలతో పోల్చి, ఏ విలువ సరైనదో నిర్ధారించండి."
+                if lang == "te"
+                else f"अपने मूल {doc_lbl} की तुलना अपने आवेदन विवरण से करें और पुष्टि करें कि कौन सा मान सही है।"
+            )
+    elif action.startswith("Enter your ") and "accurately as shown on your official documents." in action:
+        lbl = action.replace("Enter your ", "", 1).replace(" accurately as shown on your official documents.", "")
+        action = (
+            f"మీ అధికారిక పత్రాలలో ఉన్న విధంగా {lbl} ను సరిగ్గా నమోదు చేయండి."
+            if lang == "te"
+            else f"अपने आधिकारिक दस्तावेज़ों के अनुसार {lbl} सही-सही दर्ज करें।"
+        )
+    elif action.startswith("Upload a clear "):
+        action = (
+            "స్పష్టమైన పత్రం కాపీని అప్‌లోడ్ చేయండి."
+            if lang == "te"
+            else "दस्तावेज़ की स्पष्ट प्रति अपलोड करें।"
+        )
+
+    return {"title": title, "message": msg, "recommended_action": action}

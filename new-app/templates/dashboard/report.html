@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Validation Report — {{ app_obj.reference_number }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.25rem;">
+      <div>
+        <h1 class="section-title" style="margin-bottom:0.2rem;">Smart Validation Report</h1>
+        <p style="margin:0;color:var(--muted);">{{ app_obj.reference_number }} · {{ app_obj.service.name }} · Rule v{{ session_obj.rule_version_number }}</p>
+      </div>
+      <div style="display:flex;gap:0.5rem;">
+        <a class="btn btn-primary" href="{{ url_for('dashboard.download_pdf', app_id=app_obj.id) }}">Download PDF Report</a>
+        <a class="btn btn-outline" href="{{ url_for('dashboard.application_detail', app_id=app_obj.id) }}">Back to Application</a>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:1.25rem;">
+      <div class="grid grid-4">
+        <div><div style="font-size:0.8rem;color:var(--muted);">Readiness Score</div><div style="font-size:1.7rem;font-weight:800;color:var(--navy);">{{ session_obj.readiness_score }}/100</div></div>
+        <div><div style="font-size:0.8rem;color:var(--muted);">Category</div><div style="font-weight:700;color:var(--teal);margin-top:0.35rem;">{{ session_obj.readiness_category }}</div></div>
+        <div><div style="font-size:0.8rem;color:var(--muted);">Validation Date</div><div style="font-weight:600;margin-top:0.35rem;">{{ session_obj.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</div></div>
+        <div><div style="font-size:0.8rem;color:var(--muted);">Alias Version</div><div style="font-weight:600;margin-top:0.35rem;">v{{ session_obj.alias_version_number }}</div></div>
+      </div>
+    </div>
+
+    <div class="alert alert-info">
+      <strong>Disclaimer:</strong> This report is an automated pre-submission validation assessment. It does not represent official government approval or guarantee application acceptance.
+    </div>
+
+    <div class="card" style="margin-bottom:1.25rem;">
+      <h2 style="margin:0 0 0.75rem;font-size:1.1rem;color:var(--navy);">{{ t('report_issues_title') }}</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>{{ t('val_col_severity') }}</th><th>{{ t('val_col_status') }}</th><th>{{ t('val_col_issue') }}</th><th>{{ t('val_col_action') }}</th></tr></thead>
+          <tbody>
+            {% for r in session_obj.results %}
+              {% set r_tr = tr_result(r) %}
+              <tr>
+                <td><span class="badge badge-{{ r.severity }}">{{ tr_badge(r.severity) }}</span></td>
+                <td><span class="badge badge-{{ r.status }}">{{ tr_badge(r.status) }}</span></td>
+                <td><strong>{{ r_tr.title }}</strong><br><span style="font-size:0.84rem;color:var(--muted);">{{ r_tr.message }}</span></td>
+                <td style="font-size:0.84rem;">{{ r_tr.recommended_action or '—' }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 0.75rem;font-size:1.1rem;color:var(--navy);">{{ t('report_cmp_title') }}</h2>
+      {% if session_obj.comparisons %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>{{ t('cmp_col_canonical') }}</th><th>{{ t('cmp_col_source_a') }}</th><th>{{ t('cmp_col_source_b') }}</th><th>{{ t('cmp_col_result') }}</th></tr></thead>
+            <tbody>
+              {% for c in session_obj.comparisons %}
+                {% set c_tr = tr_comparison(c) %}
+                <tr>
+                  <td><code>{{ c.canonical_key }}</code></td>
+                  <td>{{ c_tr.source_a_name }} ({{ c.source_a_label }}): <code>{{ c.source_a_value }}</code></td>
+                  <td>{{ c.source_b_name }} ({{ c.source_b_label }}): <code>{{ c.source_b_value }}</code></td>
+                  <td><span class="badge badge-{{ c.result }}">{{ tr_badge(c.result) }}</span></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:var(--muted);">{{ t('report_cmp_empty') }}</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

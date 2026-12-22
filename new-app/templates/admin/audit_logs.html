@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Audit Trail — Admin{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem;">
+      <h1 class="section-title" style="margin:0;">Immutable Audit Trail</h1>
+      <a class="btn btn-outline btn-sm" href="{{ url_for('admin.index') }}">&larr; Back to Admin</a>
+    </div>
+    <form method="get" class="card" style="margin-bottom:1rem;display:flex;gap:0.65rem;flex-wrap:wrap;align-items:center;">
+      <select name="event" class="form-control" style="max-width:260px;">
+        <option value="">All Event Types</option>
+        {% for et in event_types %}<option value="{{ et }}" {% if event_filter == et %}selected{% endif %}>{{ et }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="btn btn-navy btn-sm">Filter</button>
+    </form>
+    <div class="card">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Timestamp</th><th>Event</th><th>Role</th><th>App Ref</th><th>Rule Ver</th><th>Summary</th></tr></thead>
+          <tbody>
+            {% for l in pagination.items %}
+              <tr>
+                <td style="white-space:nowrap;">{{ l.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                <td><span class="badge badge-indigo">{{ l.event_type }}</span></td>
+                <td>{{ l.actor_role or '—' }}</td>
+                <td>{{ l.application_ref or '—' }}</td>
+                <td>{% if l.rule_version_number %}v{{ l.rule_version_number }}{% else %}—{% endif %}</td>
+                <td>{{ l.summary }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

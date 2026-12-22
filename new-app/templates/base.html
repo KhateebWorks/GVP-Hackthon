@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="{{ current_lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SevaSetu AI — Smarter Validation. Better Applications.{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="{{ url_for('public.home') }}">
+        <span class="brand-badge">SS</span>
+        <span>SevaSetu AI</span>
+      </a>
+      <nav class="nav-links">
+        <a href="{{ url_for('public.home') }}">{{ t('nav_home') }}</a>
+        <a href="{{ url_for('public.services') }}">{{ t('nav_services') }}</a>
+        <a href="{{ url_for('public.how_it_works') }}">{{ t('nav_how_it_works') }}</a>
+        <a href="{{ url_for('public.features') }}">{{ t('nav_features') }}</a>
+        <a href="{{ url_for('public.about') }}">{{ t('nav_about') }}</a>
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('dashboard.index') }}">{{ t('nav_dashboard') }}</a>
+          {% if current_user.is_admin %}
+            <a href="{{ url_for('admin.index') }}">{{ t('nav_admin') }}</a>
+          {% endif %}
+        {% endif %}
+      </nav>
+      <div class="nav-actions">
+        <div class="lang-pills" title="Language">
+          <a href="{{ url_for('public.set_language', lang_code='en') }}" class="{% if current_lang == 'en' %}active{% endif %}">EN</a>
+          <a href="{{ url_for('public.set_language', lang_code='te') }}" class="{% if current_lang == 'te' %}active{% endif %}">తెలుగు</a>
+          <a href="{{ url_for('public.set_language', lang_code='hi') }}" class="{% if current_lang == 'hi' %}active{% endif %}">हिन्दी</a>
+        </div>
+        {% if current_user.is_authenticated %}
+          <a class="btn btn-outline-light btn-sm" href="{{ url_for('auth.settings') }}">{{ current_user.full_name.split()[0] }}</a>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('auth.logout') }}">{{ t('nav_logout') }}</a>
+        {% else %}
+          <a class="btn btn-outline-light btn-sm" href="{{ url_for('auth.login') }}">{{ t('nav_login') }}</a>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">{{ t('nav_register') }}</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <div class="disclaimer-bar">
+    <div class="container">{{ t('disclaimer_short') }}</div>
+  </div>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="container" style="margin-top: 1.15rem;">
+          {% for category, msg in messages %}
+            <div class="alert alert-{{ category }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="grid grid-3">
+        <div>
+          <h4>SevaSetu AI</h4>
+          <p>{{ t('brand_tagline') }}</p>
+        </div>
+        <div>
+          <h4>Platform</h4>
+          <p><a href="{{ url_for('public.services') }}">{{ t('nav_services') }}</a></p>
+          <p><a href="{{ url_for('public.how_it_works') }}">{{ t('nav_how_it_works') }}</a></p>
+          <p><a href="{{ url_for('public.features') }}">{{ t('nav_features') }}</a></p>
+        </div>
+        <div>
+          <h4>Transparency</h4>
+          <p>Pre-submission validation only. Never replaces official government portals, modifies government records, or requests PIN/OTP/CVV.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        &copy; 2026 SevaSetu AI &mdash; Built with open-source Python, Flask, ReportLab &amp; Tesseract OCR. Synthetic data used for demonstration.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating AI Assistant -->
+  <button type="button" class="assistant-fab" id="assistant-fab">AI Help</button>
+  <div class="assistant-panel" id="assistant-panel" aria-label="AI Assistant">
+    <div class="assistant-head">
+      <span>{{ t('assistant_title') }}</span>
+      <button type="button" id="assistant-close" style="background:none;border:none;color:#fff;font-size:1.1rem;cursor:pointer;">&times;</button>
+    </div>
+    <div class="assistant-body" id="assistant-body">
+      <div class="assistant-msg bot">Ask me about name mismatches, date of birth errors, IFSC rules, blurry documents, or readiness scores. Works offline with deterministic rules.</div>
+    </div>
+    <form class="assistant-foot" id="assistant-form">
+      <input type="text" class="form-control" id="assistant-input" placeholder="{{ t('assistant_placeholder') }}">
+      <button type="submit" class="btn btn-primary btn-sm">Ask</button>
+    </form>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

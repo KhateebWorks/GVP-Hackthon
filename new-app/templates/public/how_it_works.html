@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}How It Works — SevaSetu AI{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h1 class="section-title">How SevaSetu AI Works</h1>
+    <p class="section-sub">A transparent 6-stage pipeline that keeps every validation explainable and every correction under your control.</p>
+    <div class="grid grid-3">
+      <div class="card"><h3>1. Select Service &amp; Enter Details</h3><p>Dynamic forms load from the database with service-specific required fields, rules, and eligibility criteria.</p></div>
+      <div class="card"><h3>2. Upload Supporting Documents</h3><p>Upload PDF, JPG, JPEG, or PNG files. Each file is checked for resolution, blur, blankness, and corruption.</p></div>
+      <div class="card"><h3>3. Semantic Extraction</h3><p>Extracted labels are mapped to canonical keys (e.g., <em>Candidate Name</em> ↔ <em>Full Name</em>) with versioned alias tracking.</p></div>
+      <div class="card"><h3>4. Cross-Verification</h3><p>Compares manual entries against documents and compares multiple documents against each other to catch conflicts.</p></div>
+      <div class="card"><h3>5. Review &amp; Decide</h3><p>For every mismatch, choose <strong>Accept Suggestion</strong>, <strong>Keep Existing</strong>, or <strong>Manual Review</strong>. All decisions are logged.</p></div>
+      <div class="card"><h3>6. Score &amp; Export PDF</h3><p>Revalidation recalculates your 0–100 Readiness Score and generates a downloadable PDF validation report.</p></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — SevaSetu AI{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+      <div>
+        <h1 class="section-title" style="margin-bottom:0.15rem;">Administrator Console</h1>
+        <p style="margin:0;color:var(--muted);">Configure services, rules, versions, semantic aliases, translations, and audit logs.</p>
+      </div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <a class="btn btn-primary btn-sm" href="{{ url_for('admin.new_service') }}">+ New Service</a>
+        <a class="btn btn-navy btn-sm" href="{{ url_for('admin.aliases') }}">Semantic Aliases</a>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('admin.translations') }}">Translations</a>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('admin.audit_logs') }}">Audit Trail</a>
+      </div>
+    </div>
+
+    <div class="grid grid-3" style="margin-bottom:1.5rem;">
+      <div class="stat-card"><div class="stat-value">{{ stats.services }}</div><div class="stat-label">Configured Services ({{ stats.categories }} Categories)</div></div>
+      <div class="stat-card teal"><div class="stat-value">{{ stats.aliases }}</div><div class="stat-label">Active Semantic Field Aliases</div></div>
+      <div class="stat-card amber"><div class="stat-value">{{ stats.audit_events }}</div><div class="stat-label">Audit Log Events ({{ stats.applications }} Apps)</div></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 0.85rem;font-size:1.1rem;color:var(--navy);">Services &amp; Rule Versions</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Service</th><th>Category</th><th>Version</th><th>Fields</th><th>Rules</th><th>Docs</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for s in services %}
+              <tr>
+                <td><strong>{{ s.name }}</strong><br><span style="font-size:0.78rem;color:var(--muted);">{{ s.slug }}</span></td>
+                <td>{{ s.category.name }}</td>
+                <td>v{{ s.current_version }}</td>
+                <td>{{ s.fields | length }}</td>
+                <td>{{ s.rules | length }}</td>
+                <td>{{ s.doc_requirements | length }}</td>
+                <td><span class="badge {% if s.is_active %}badge-match{% else %}badge-missing{% endif %}">{{ 'Active' if s.is_active else 'Inactive' }}</span></td>
+                <td style="display:flex;gap:0.4rem;">
+                  <a class="btn btn-navy btn-sm" href="{{ url_for('admin.configure_service', service_id=s.id) }}">Configure</a>
+                  <form method="post" action="{{ url_for('admin.toggle_service', service_id=s.id) }}">
+                    <button type="submit" class="btn btn-outline btn-sm">{{ 'Deactivate' if s.is_active else 'Activate' }}</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

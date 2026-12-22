@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Configure {{ service.name }} — Admin{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.25rem;">
+      <div>
+        <span class="badge badge-indigo">{{ service.category.name }} · Current Version v{{ service.current_version }}</span>
+        <h1 class="section-title" style="margin:0.3rem 0 0;">Configure: {{ service.name }}</h1>
+      </div>
+      <a class="btn btn-outline btn-sm" href="{{ url_for('admin.index') }}">&larr; Back to Admin</a>
+    </div>
+
+    <div class="grid grid-2" style="align-items:start;margin-bottom:1.5rem;">
+      <!-- Fields -->
+      <div class="card">
+        <h3>Dynamic Form Fields ({{ service.fields | length }})</h3>
+        <div class="table-wrap" style="margin-bottom:0.85rem;">
+          <table class="data-table">
+            <thead><tr><th>Key</th><th>Canonical</th><th>Label</th><th>Req</th></tr></thead>
+            <tbody>
+              {% for f in service.fields %}
+                <tr><td><code>{{ f.field_key }}</code></td><td><code>{{ f.canonical_key or '—' }}</code></td><td>{{ f.label }}</td><td>{{ 'Yes' if f.is_required else 'No' }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <form method="post" action="{{ url_for('admin.add_field', service_id=service.id) }}" class="grid grid-2" style="gap:0.5rem;">
+          <input type="text" name="field_key" class="form-control" placeholder="field_key" required>
+          <input type="text" name="canonical_key" class="form-control" placeholder="canonical_key (opt)">
+          <input type="text" name="label" class="form-control" placeholder="Display Label" required>
+          <select name="field_type" class="form-control"><option value="text">text</option><option value="date">date</option><option value="email">email</option><option value="tel">tel</option><option value="number">number</option><option value="textarea">textarea</option></select>
+          <input type="text" name="section" class="form-control" value="General" placeholder="Section">
+          <label style="display:flex;align-items:center;gap:0.35rem;font-size:0.86rem;"><input type="checkbox" name="is_required" value="1" checked> Required</label>
+          <button type="submit" class="btn btn-navy btn-sm" style="grid-column:1 / -1;">+ Add Field</button>
+        </form>
+      </div>
+
+      <!-- Rules & Doc Requirements -->
+      <div class="grid" style="gap:1.25rem;">
+        <div class="card">
+          <h3>Validation Rules ({{ service.rules | length }})</h3>
+          <div class="table-wrap" style="margin-bottom:0.85rem;">
+            <table class="data-table">
+              <thead><tr><th>Field</th><th>Type</th><th>Severity</th></tr></thead>
+              <tbody>
+                {% for r in service.rules %}
+                  <tr><td><code>{{ r.field_key }}</code></td><td>{{ r.rule_type }}</td><td><span class="badge badge-{{ r.severity }}">{{ r.severity }}</span></td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <form method="post" action="{{ url_for('admin.add_rule', service_id=service.id) }}" class="grid grid-2" style="gap:0.5rem;">
+            <input type="text" name="field_key" class="form-control" placeholder="field_key" required>
+            <select name="rule_type" class="form-control"><option value="email">email</option><option value="mobile_in">mobile_in</option><option value="pin_code">pin_code</option><option value="ifsc">ifsc</option><option value="bank_account">bank_account</option><option value="age_range">age_range</option><option value="numeric_range">numeric_range</option></select>
+            <select name="severity" class="form-control"><option value="critical">critical</option><option value="high">high</option><option value="medium">medium</option><option value="low">low</option></select>
+            <input type="text" name="error_message" class="form-control" placeholder="Error message" required>
+            <button type="submit" class="btn btn-navy btn-sm" style="grid-column:1 / -1;">+ Add Rule</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Document Requirements ({{ service.doc_requirements | length }})</h3>
+          <ul style="padding-left:1.15rem;font-size:0.88rem;margin:0 0 0.85rem;">
+            {% for d in service.doc_requirements %}
+              <li><strong>{{ d.display_name }}</strong> (<code>{{ d.doc_type }}</code>) {% if d.is_mandatory %}<span class="badge badge-critical">Mandatory</span>{% endif %}</li>
+            {% endfor %}
+          </ul>
+          <form method="post" action="{{ url_for('admin.add_doc_req', service_id=service.id) }}" class="grid grid-2" style="gap:0.5rem;">
+            <input type="text" name="doc_type" class="form-control" placeholder="doc_type (e.g., income_cert)" required>
+            <input type="text" name="display_name" class="form-control" placeholder="Display Name" required>
+            <label style="display:flex;align-items:center;gap:0.35rem;font-size:0.86rem;"><input type="checkbox" name="is_mandatory" value="1" checked> Mandatory</label>
+            <button type="submit" class="btn btn-navy btn-sm">+ Add Doc</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Publish New Rule Version</h3>
+      <p style="margin-bottom:0.75rem;">Existing applications keep their prior rule version until explicitly revalidated.</p>
+      <form method="post" action="{{ url_for('admin.publish_version', service_id=service.id) }}" style="display:flex;gap:0.65rem;flex-wrap:wrap;margin-bottom:1rem;">
+        <input type="text" name="change_summary" class="form-control" style="max-width:460px;" placeholder="Describe configuration changes..." required>
+        <button type="submit" class="btn btn-primary">Publish v{{ service.current_version + 1 }}</button>
+      </form>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Version</th><th>Change Summary</th><th>Effective Date</th></tr></thead>
+          <tbody>
+            {% for v in service.versions %}
+              <tr><td><strong>v{{ v.version_number }}</strong></td><td>{{ v.change_summary }}</td><td>{{ v.effective_date.strftime('%Y-%m-%d %H:%M UTC') }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

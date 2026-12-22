@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}New Service — Admin{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:640px;">
+    <div class="card">
+      <h1 class="section-title" style="font-size:1.4rem;">Create New Application Service</h1>
+      <form method="post">
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select name="category_id" class="form-control" required>
+            {% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Service Name</label>
+          <input type="text" name="name" class="form-control" required placeholder="e.g., CUET UG">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Short Description</label>
+          <input type="text" name="short_description" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Detailed Description</label>
+          <textarea name="description" class="form-control" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Eligibility Summary</label>
+          <textarea name="eligibility_summary" class="form-control" rows="2"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Create Service</button>
+        <a href="{{ url_for('admin.index') }}" class="btn btn-outline">Cancel</a>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

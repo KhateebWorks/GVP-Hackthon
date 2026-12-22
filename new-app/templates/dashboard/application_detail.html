@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+{% block title %}{{ app_obj.reference_number }} — SevaSetu AI{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <!-- Header & Readiness Score -->
+    <div class="card" style="margin-bottom:1.5rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1.25rem;">
+        <div class="score-box">
+          {% set sc_cls = 'high' if app_obj.readiness_score >= 90 else ('mid' if app_obj.readiness_score >= 70 else 'low') %}
+          <div class="score-circle {{ sc_cls }}">
+            <span class="num">{{ app_obj.readiness_score | int }}</span>
+            <span class="lbl">/ 100</span>
+          </div>
+          <div>
+            <span class="badge badge-indigo">{{ app_obj.reference_number }} · Rule v{{ app_obj.rule_version_number }}</span>
+            <h1 style="margin:0.35rem 0 0.2rem;font-size:1.45rem;color:var(--navy);">{{ app_obj.service.name }}</h1>
+            <div style="font-weight:700;color:var(--teal);">{{ app_obj.readiness_category }}</div>
+            <div style="font-size:0.8rem;color:var(--muted);">Internal readiness indicator only — not a prediction of government approval.</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <form method="post" action="{{ url_for('dashboard.validate_now', app_id=app_obj.id) }}">
+            <button type="submit" class="btn btn-primary">{{ t('btn_revalidate') }}</button>
+          </form>
+          <a class="btn btn-navy" href="{{ url_for('dashboard.view_report', app_id=app_obj.id) }}">View Report</a>
+          <a class="btn btn-outline" href="{{ url_for('dashboard.download_pdf', app_id=app_obj.id) }}">{{ t('btn_download_pdf') }}</a>
+          {% if app_obj.sessions | length >= 2 %}
+            <a class="btn btn-outline" href="{{ url_for('dashboard.compare_reports', app_id=app_obj.id) }}">Compare Reports</a>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if latest_session and latest_session.score_breakdown_json and latest_session.score_breakdown_json.deductions %}
+        <div style="margin-top:1.15rem;border-top:1px solid var(--border);padding-top:0.85rem;">
+          <strong style="font-size:0.85rem;color:var(--navy);">Score Deductions:</strong>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.45rem;">
+            {% for d in latest_session.score_breakdown_json.deductions %}
+              <span class="badge badge-warning">{{ d.category }} ({{ d.points }} pts)</span>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="grid grid-2" style="align-items:start;margin-bottom:1.5rem;">
+      <!-- Application Form Draft -->
+      <div class="card">
+        <h2 style="margin:0 0 0.85rem;font-size:1.15rem;color:var(--navy);">Application Draft Details</h2>
+        <form method="post" action="{{ url_for('dashboard.save_fields', app_id=app_obj.id) }}">
+          {% for sec_name, fields in sections.items() %}
+            <h3 style="margin:0.85rem 0 0.5rem;font-size:0.95rem;color:var(--indigo);border-bottom:1px solid var(--border);padding-bottom:0.25rem;">{{ sec_name }}</h3>
+            {% for f in fields %}
+              <div class="form-group">
+                <label class="form-label">{{ f.label }} {% if f.is_required %}<span style="color:var(--danger);">*</span>{% endif %}</label>
+                {% set cur_val = values.get(f.field_key, '') %}
+                {% if f.field_type == 'select' %}
+                  <select name="field_{{ f.field_key }}" class="form-control">
+                    <option value="">— Select —</option>
+                    {% for opt in (f.options_json or []) %}
+                      <option value="{{ opt }}" {% if cur_val == opt %}selected{% endif %}>{{ opt }}</option>
+                    {% endfor %}
+                  </select>
+                {% elif f.field_type == 'textarea' %}
+                  <textarea name="field_{{ f.field_key }}" class="form-control" rows="2">{{ cur_val }}</textarea>
+                {% else %}
+                  <input type="{{ f.field_type }}" name="field_{{ f.field_key }}" class="form-control" value="{{ cur_val }}">
+                {% endif %}
+                {% if f.is_sensitive and cur_val %}
+                  <div class="form-help">Masked display: <code>{{ cur_val | mask_acct }}</code></div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          {% endfor %}
+          <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+            <button type="submit" name="revalidate" value="1" class="btn btn-primary btn-sm">Save &amp; Revalidate</button>
+            <button type="submit" name="revalidate" value="0" class="btn btn-outline btn-sm">Save Draft</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Documents & Smart Checklist -->
+      <div class="card" id="documents">
+        <h2 style="margin:0 0 0.85rem;font-size:1.15rem;color:var(--navy);">Smart Document Checklist &amp; Upload</h2>
+        <div class="table-wrap" style="margin-bottom:1rem;">
+          <table class="data-table">
+            <thead><tr><th>Document</th><th>Req</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for req in app_obj.service.doc_requirements %}
+                <tr>
+                  <td><strong>{{ req.display_name }}</strong><br><span style="font-size:0.78rem;color:var(--muted);">{{ req.allowed_formats | upper }}</span></td>
+                  <td>{% if req.is_mandatory %}<span class="badge badge-critical">Mandatory</span>{% else %}<span class="badge badge-low">Optional</span>{% endif %}</td>
+                  <td>{% if req.doc_type in uploaded_types %}<span class="badge badge-match">Uploaded</span>{% else %}<span class="badge badge-missing">Missing</span>{% endif %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <form method="post" action="{{ url_for('dashboard.upload_document', app_id=app_obj.id) }}" enctype="multipart/form-data" style="background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;padding:1rem;margin-bottom:1.15rem;">
+          <div class="form-group">
+            <label class="form-label">Document Type</label>
+            <select name="doc_type" class="form-control">
+              {% for req in app_obj.service.doc_requirements %}
+                <option value="{{ req.doc_type }}">{{ req.display_name }}</option>
+              {% endfor %}
+              <option value="supporting_doc">Other Supporting Document</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Select File (PDF, JPG, JPEG, PNG)</label>
+            <input type="file" name="document" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required>
+          </div>
+          <button type="submit" class="btn btn-navy btn-sm">{{ t('btn_upload_doc') }}</button>
+        </form>
+
+        <h3 style="font-size:0.95rem;color:var(--indigo);margin:0 0 0.6rem;">Uploaded Documents ({{ app_obj.documents | length }})</h3>
+        {% for d in app_obj.documents %}
+          <div style="border:1px solid var(--border);border-radius:9px;padding:0.75rem;margin-bottom:0.65rem;background:#fff;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <div>
+                <strong>{{ d.doc_type.replace('_', ' ').title() }}</strong> &mdash; {{ d.original_filename }}
+                <div style="margin-top:0.25rem;">
+                  <span class="badge badge-{{ d.quality_status }}">Quality: {{ d.quality_status }} ({{ d.quality_score or 0 }})</span>
+                  <span class="badge badge-indigo">{{ d.ocr_engine or 'n/a' }}</span>
+                  <span class="badge badge-teal">Conf: {{ d.ocr_confidence or 0 }}%</span>
+                </div>
+              </div>
+              <form method="post" action="{{ url_for('dashboard.delete_document', app_id=app_obj.id, doc_id=d.id) }}">
+                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+              </form>
+            </div>
+            {% if d.quality_issues_json %}
+              <ul style="margin:0.5rem 0 0;padding-left:1.15rem;font-size:0.8rem;color:var(--warning);">
+                {% for qi in d.quality_issues_json %}<li>{{ qi }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+            {% if d.extracted_items %}
+              <details style="margin-top:0.5rem;font-size:0.82rem;">
+                <summary style="cursor:pointer;color:var(--indigo);font-weight:600;">View {{ d.extracted_items | length }} Extracted Field(s)</summary>
+                <div style="margin-top:0.4rem;">
+                  {% for ef in d.extracted_items %}
+                    <div style="padding:0.2rem 0;border-bottom:1px solid #f1f5f9;">
+                      <strong>{{ ef.original_label }}</strong>: {{ ef.extracted_value }}
+                      <span class="badge badge-indigo" style="margin-left:0.3rem;">{{ ef.canonical_key or 'unmapped' }}</span>
+                      {% if ef.mapping_status == 'ambiguous' %}<span class="badge badge-ambiguous">Needs Review</span>{% endif %}
+                    </div>
+                  {% endfor %}
+                </div>
+              </details>
+            {% endif %}
+          </div>
+        {% else %}
+          <p style="font-size:0.88rem;color:var(--muted);">No documents uploaded yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if has_banking and banking_status %}
+      <div class="card" style="margin-bottom:1.5rem;">
+        <h2 style="margin:0 0 0.75rem;font-size:1.15rem;color:var(--navy);">Banking &amp; DBT Verification Status</h2>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+          <span class="badge {% if banking_status.format_valid %}badge-match{% else %}badge-invalid{% endif %}">Format Valid: {{ 'Yes' if banking_status.format_valid else 'Check Errors' }}</span>
+          {% if banking_status.doc_match %}<span class="badge badge-match">Document Match</span>{% endif %}
+          {% if banking_status.mismatch %}<span class="badge badge-mismatch">Mismatch Detected</span>{% endif %}
+          {% if banking_status.manual_review %}<span class="badge badge-review">Manual Review Required</span>{% endif %}
+          <span class="badge badge-unverified">External Verification Unavailable</span>
+        </div>
+        <p style="margin:0.6rem 0 0;font-size:0.82rem;color:var(--muted);">IFSC &amp; account syntax validation does not prove account existence or ownership. We never request or store ATM PIN, UPI PIN, OTP, CVV, or passwords.</p>
+      </div>
+    {% endif %}
+
+    <!-- Correction Suggestions -->
+    <div class="card" id="suggestions" style="margin-bottom:1.5rem;">
+      <h2 style="margin:0 0 0.85rem;font-size:1.15rem;color:var(--navy);">Intelligent Correction Assistant ({{ suggestions | length }} Pending)</h2>
+      {% for s in suggestions %}
+        <div style="border:1px solid var(--border);border-left:4px solid var(--warning);border-radius:10px;padding:1rem;margin-bottom:0.85rem;background:#fff;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <strong>{{ s.field_key.replace('_', ' ').title() }} &mdash; {{ s.error_type.replace('_', ' ').title() }}</strong>
+            <span class="badge badge-{{ s.severity }}">{{ s.severity }}</span>
+          </div>
+          <p style="margin:0.45rem 0;font-size:0.88rem;">{{ s.reason }}</p>
+          <div style="font-size:0.86rem;background:#f8fafc;padding:0.55rem 0.75rem;border-radius:8px;margin-bottom:0.75rem;">
+            <strong>Current:</strong> <code>{{ s.current_value }}</code> &nbsp; | &nbsp;
+            <strong>Document Value ({{ s.source_document }}):</strong> <code>{{ s.suggested_value }}</code>
+          </div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+            <form method="post" action="{{ url_for('dashboard.decide_suggestion', app_id=app_obj.id, suggestion_id=s.id) }}">
+              <input type="hidden" name="decision" value="accepted">
+              <button type="submit" class="btn btn-success btn-sm">Accept Suggested Value</button>
+            </form>
+            <form method="post" action="{{ url_for('dashboard.decide_suggestion', app_id=app_obj.id, suggestion_id=s.id) }}">
+              <input type="hidden" name="decision" value="rejected">
+              <button type="submit" class="btn btn-outline btn-sm">Keep Existing Value</button>
+            </form>
+            <form method="post" action="{{ url_for('dashboard.decide_suggestion', app_id=app_obj.id, suggestion_id=s.id) }}" style="display:flex;gap:0.4rem;align-items:center;">
+              <input type="hidden" name="decision" value="manual_review">
+              <input type="text" name="manual_value" class="form-control" style="max-width:210px;padding:0.32rem 0.55rem;font-size:0.84rem;" placeholder="Enter custom value" value="{{ s.current_value }}">
+              <button type="submit" class="btn btn-navy btn-sm">Save Manual Edit</button>
+            </form>
+          </div>
+        </div>
+      {% else %}
+        <p style="color:var(--muted);">No pending correction suggestions.</p>
+      {% endfor %}
+    </div>
+
+    <!-- Cross-Document Semantic Comparisons -->
+    <div class="card" id="comparisons" style="margin-bottom:1.5rem;">
+      <h2 style="margin:0 0 0.85rem;font-size:1.15rem;color:var(--navy);">{{ t('cmp_matrix_title') }}</h2>
+      {% if latest_session and latest_session.comparisons %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ t('cmp_col_type') }}</th>
+                <th>{{ t('cmp_col_canonical') }}</th>
+                <th>{{ t('cmp_col_source_a') }}</th>
+                <th>{{ t('cmp_col_source_b') }}</th>
+                <th>{{ t('cmp_col_result') }}</th>
+                <th>{{ t('cmp_col_explanation') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in latest_session.comparisons %}
+                {% set c_tr = tr_comparison(c) %}
+                <tr>
+                  <td><span class="badge badge-indigo">{{ tr_badge(c.comparison_type) }}</span></td>
+                  <td><code>{{ c.canonical_key }}</code><br><span style="font-size:0.75rem;color:var(--muted);">alias v{{ c.alias_version }}</span></td>
+                  <td><strong>{{ c_tr.source_a_name }}</strong><br>{{ c.source_a_label }}: <code>{{ c.source_a_value }}</code></td>
+                  <td><strong>{{ c.source_b_name }}</strong><br>{{ c.source_b_label }}: <code>{{ c.source_b_value }}</code></td>
+                  <td><span class="badge badge-{{ c.result }}">{{ tr_badge(c.result) }}</span>{% if c.similarity_score is not none %}<br><span style="font-size:0.75rem;color:var(--muted);">{{ c.similarity_score }}%</span>{% endif %}</td>
+                  <td style="font-size:0.82rem;">{{ c_tr.explanation }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:var(--muted);">{{ t('cmp_empty') }}</p>
+      {% endif %}
+    </div>
+
+    <!-- Validation Results -->
+    <div class="card" id="results" style="margin-bottom:1.5rem;">
+      <h2 style="margin:0 0 0.85rem;font-size:1.15rem;color:var(--navy);">{{ t('val_findings_title') }}</h2>
+      {% if latest_session and latest_session.results %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>{{ t('val_col_severity') }}</th><th>{{ t('val_col_status') }}</th><th>{{ t('val_col_issue') }}</th><th>{{ t('val_col_action') }}</th></tr></thead>
+            <tbody>
+              {% for r in latest_session.results %}
+                {% set r_tr = tr_result(r) %}
+                <tr>
+                  <td><span class="badge badge-{{ r.severity }}">{{ tr_badge(r.severity) }}</span></td>
+                  <td><span class="badge badge-{{ r.status }}">{{ tr_badge(r.status) }}</span></td>
+                  <td><strong>{{ r_tr.title }}</strong><br><span style="font-size:0.82rem;color:var(--muted);">{{ r_tr.message }}</span></td>
+                  <td style="font-size:0.82rem;">{{ r_tr.recommended_action or '—' }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:var(--muted);">{{ t('val_empty') }}</p>
+      {% endif %}
+    </div>
+
+    <!-- Correction History -->
+    <div class="card">
+      <h2 style="margin:0 0 0.85rem;font-size:1.15rem;color:var(--navy);">Correction History</h2>
+      {% if app_obj.correction_history %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Field</th><th>Previous</th><th>Updated</th><th>Decision</th><th>Notes</th><th>Time</th></tr></thead>
+            <tbody>
+              {% for h in app_obj.correction_history %}
+                <tr>
+                  <td><code>{{ h.field_key }}</code></td>
+                  <td>{{ h.previous_value or '—' }}</td>
+                  <td>{{ h.updated_value or '—' }}</td>
+                  <td><span class="badge badge-indigo">{{ h.decision }}</span></td>
+                  <td style="font-size:0.82rem;">{{ h.notes }}</td>
+                  <td>{{ h.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:var(--muted);">No correction decisions recorded yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

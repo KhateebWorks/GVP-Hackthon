@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Compare Reports — {{ app_obj.reference_number }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h1 class="section-title">Validation Report Comparison</h1>
+    <p class="section-sub">{{ app_obj.reference_number }} · {{ app_obj.service.name }}</p>
+
+    <div class="grid grid-3" style="margin-bottom:1.5rem;">
+      <div class="stat-card"><div class="stat-value">{{ diff.old_score }}</div><div class="stat-label">Previous Score (Session #{{ old_s.id }})</div></div>
+      <div class="stat-card teal"><div class="stat-value">{{ diff.new_score }}</div><div class="stat-label">Latest Score (Session #{{ new_s.id }})</div></div>
+      <div class="stat-card {% if diff.score_delta >= 0 %}teal{% else %}red{% endif %}"><div class="stat-value">{% if diff.score_delta >= 0 %}+{% endif %}{{ diff.score_delta }}</div><div class="stat-label">Score Change</div></div>
+    </div>
+
+    <div class="grid grid-3">
+      <div class="card">
+        <h3 style="color:var(--success);">Resolved Issues ({{ diff.resolved | length }})</h3>
+        {% for r in diff.resolved %}<p style="margin-top:0.45rem;">• {{ r.title }}</p>{% else %}<p>None</p>{% endfor %}
+      </div>
+      <div class="card">
+        <h3 style="color:var(--danger);">New Issues ({{ diff.introduced | length }})</h3>
+        {% for r in diff.introduced %}<p style="margin-top:0.45rem;">• {{ r.title }}</p>{% else %}<p>None</p>{% endfor %}
+      </div>
+      <div class="card">
+        <h3 style="color:var(--warning);">Still Pending ({{ diff.pending | length }})</h3>
+        {% for r in diff.pending %}<p style="margin-top:0.45rem;">• {{ r.title }}</p>{% else %}<p>None</p>{% endfor %}
+      </div>
+    </div>
+    <div style="margin-top:1.25rem;"><a class="btn btn-outline" href="{{ url_for('dashboard.application_detail', app_id=app_obj.id) }}">&larr; Back to Application</a></div>
+  </div>
+</section>
+{% endblock %}
