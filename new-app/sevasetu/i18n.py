@@ -72,6 +72,42 @@ DEFAULT_TRANSLATIONS = {
         "badge_medium": "MEDIUM",
         "badge_low": "LOW",
         "badge_info": "INFO",
+        # Service Catalog & Filter UI
+        "catalog_title": "Application Service Catalog",
+        "catalog_sub": "Select a service to start a guided pre-submission validation with dynamic fields and configurable rules.",
+        "search_placeholder": "Search services (e.g., EAPCET, Scholarship, Income)...",
+        "all_categories": "All Categories",
+        "btn_filter": "Filter",
+        "btn_reset": "Reset",
+        "lbl_eligibility": "Eligibility:",
+        "lbl_required_docs": "Required Docs:",
+        "lbl_none_configured": "None configured",
+        "lbl_rules": "Rules",
+        "btn_start_validation": "Start Validation →",
+        "btn_view_services": "View Services →",
+        "catalog_empty": "No services matched your filter criteria.",
+        # AI Correction Assistant & OCR Review
+        "ai_assistant_heading": "Intelligent Correction Assistant",
+        "ai_pending": "Pending",
+        "ai_current": "Current:",
+        "ai_doc_value": "Document Value",
+        "btn_accept_suggested": "Accept Suggested Value",
+        "btn_keep_existing": "Keep Existing Value",
+        "btn_save_manual": "Save Manual Edit",
+        "ph_custom_value": "Enter custom value",
+        "ai_no_suggestions": "No pending correction suggestions.",
+        "checklist_heading": "Smart Document Checklist & Upload",
+        "lbl_document": "Document",
+        "lbl_req": "Req",
+        "badge_mandatory": "Mandatory",
+        "badge_optional": "Optional",
+        "badge_uploaded": "Uploaded",
+        "lbl_quality": "Quality",
+        "lbl_conf": "Conf",
+        "lbl_view_extracted": "View Extracted Field(s)",
+        "lbl_uploaded_docs": "Uploaded Documents",
+        "lbl_no_docs": "No documents uploaded yet.",
+        "lbl_remove": "Remove",
     },
     "te": {
         "brand_tagline": "తెలివైన ధృవీకరణ. మెరుగైన దరఖాస్తులు. నివారించదగిన లోపాలు లేకుండా.",
@@ -138,6 +174,42 @@ DEFAULT_TRANSLATIONS = {
         "badge_medium": "మధ్యస్థం",
         "badge_low": "తక్కువ",
         "badge_info": "సమాచారం",
+        # Service Catalog & Filter UI
+        "catalog_title": "దరఖాస్తు సేవల జాబితా",
+        "catalog_sub": "డైనమిక్ ఫీల్డ్‌లు మరియు నియమాలతో సమర్పణకు ముందు ధృవీకరణను ప్రారంభించడానికి సేవను ఎంచుకోండి.",
+        "search_placeholder": "సేవలను వెతకండి (ఉదా: EAPCET, స్కాలర్‌షిప్, ఆదాయం)...",
+        "all_categories": "అన్ని వర్గాలు",
+        "btn_filter": "ఫిల్టర్",
+        "btn_reset": "రీసెట్",
+        "lbl_eligibility": "అర్హత:",
+        "lbl_required_docs": "అవసరమైన పత్రాలు:",
+        "lbl_none_configured": "ఏవీ కాన్ఫిగర్ చేయబడలేదు",
+        "lbl_rules": "నియమాలు",
+        "btn_start_validation": "ధృవీకరణ ప్రారంభించండి →",
+        "btn_view_services": "సేవలను చూడండి →",
+        "catalog_empty": "మీ ఫిల్టర్‌కు సరిపోలే సేవలు ఏవీ లేవు.",
+        # AI Correction Assistant & OCR Review
+        "ai_assistant_heading": "తెలివైన సవరణ సహాయకుడు (AI Insights)",
+        "ai_pending": "పెండింగ్‌లో ఉన్నాయి",
+        "ai_current": "ప్రస్తుత విలువ:",
+        "ai_doc_value": "పత్రం విలువ",
+        "btn_accept_suggested": "సూచించిన విలువను ఆమోదించండి",
+        "btn_keep_existing": "ప్రస్తుత విలువను ఉంచండి",
+        "btn_save_manual": "స్వయంగా సవరించి సేవ్ చేయండి",
+        "ph_custom_value": "కొత్త విలువను నమోదు చేయండి",
+        "ai_no_suggestions": "పెండింగ్‌లో ఉన్న సవరణ సూచనలు ఏవీ లేవు.",
+        "checklist_heading": "స్మార్ట్ డాక్యుమెంట్ చెక్‌లిస్ట్ & అప్‌లోడ్",
+        "lbl_document": "పత్రం",
+        "lbl_req": "అవసరం",
+        "badge_mandatory": "తప్పనిసరి",
+        "badge_optional": "ఐచ్ఛికం",
+        "badge_uploaded": "అప్‌లోడ్ అయింది",
+        "lbl_quality": "నాణ్యత",
+        "lbl_conf": "విశ్వసనీయత",
+        "lbl_view_extracted": "సేకరించిన ఫీల్డ్‌లను చూడండి",
+        "lbl_uploaded_docs": "అప్‌లోడ్ చేసిన పత్రాలు",
+        "lbl_no_docs": "ఇంకా పత్రాలు ఏవీ అప్‌లోడ్ చేయలేదు.",
+        "lbl_remove": "తొలగించండి",
     },
     "hi": {
         "brand_tagline": "स्मार्ट सत्यापन। बेहतर आवेदन। शून्य टालने योग्य त्रुटियां।",
@@ -204,6 +276,42 @@ DEFAULT_TRANSLATIONS = {
         "badge_medium": "मध्यम",
         "badge_low": "निम्न",
         "badge_info": "जानकारी",
+        # Service Catalog & Filter UI
+        "catalog_title": "आवेदन सेवा सूची",
+        "catalog_sub": "डायनामिक फ़ील्ड और नियमों के साथ पूर्व-प्रस्तुति सत्यापन शुरू करने के लिए कोई सेवा चुनें।",
+        "search_placeholder": "सेवाएं खोजें (जैसे EAPCET, छात्रवृत्ति, आय)...",
+        "all_categories": "सभी श्रेणियां",
+        "btn_filter": "फ़िल्टर",
+        "btn_reset": "रीसेट",
+        "lbl_eligibility": "पात्रता:",
+        "lbl_required_docs": "आवश्यक दस्तावेज़:",
+        "lbl_none_configured": "कोई निर्धारित नहीं",
+        "lbl_rules": "नियम",
+        "btn_start_validation": "सत्यापन शुरू करें →",
+        "btn_view_services": "सेवाएं देखें →",
+        "catalog_empty": "आपके फ़िल्टर से कोई सेवा मेल नहीं खाई।",
+        # AI Correction Assistant & OCR Review
+        "ai_assistant_heading": "इंटेलिजेंट सुधार सहायक (AI Insights)",
+        "ai_pending": "लंबित",
+        "ai_current": "वर्तमान मान:",
+        "ai_doc_value": "दस्तावेज़ मान",
+        "btn_accept_suggested": "सुझाया गया मान स्वीकार करें",
+        "btn_keep_existing": "मौजूदा मान रखें",
+        "btn_save_manual": "मैन्युअल संपादन सहेजें",
+        "ph_custom_value": "कस्टम मान दर्ज करें",
+        "ai_no_suggestions": "कोई लंबित सुधार सुझाव नहीं है।",
+        "checklist_heading": "स्मार्ट दस्तावेज़ चेकलिस्ट और अपलोड",
+        "lbl_document": "दस्तावेज़",
+        "lbl_req": "अनिवार्यता",
+        "badge_mandatory": "अनिवार्य",
+        "badge_optional": "वैकल्पिक",
+        "badge_uploaded": "अपलोड किया गया",
+        "lbl_quality": "गुणवत्ता",
+        "lbl_conf": "विश्वास",
+        "lbl_view_extracted": "निकाले गए फ़ील्ड देखें",
+        "lbl_uploaded_docs": "अपलोड किए गए दस्तावेज़",
+        "lbl_no_docs": "अभी तक कोई दस्तावेज़ अपलोड नहीं किया गया है।",
+        "lbl_remove": "हटाएं",
     },
 }
 
@@ -477,3 +585,197 @@ def translate_validation_result(r, lang: str | None = None) -> dict:
         )
 
     return {"title": title, "message": msg, "recommended_action": action}
+
+
+CATEGORY_TRANSLATIONS = {
+    "certificates": {
+        "te": ("ప్రభుత్వ ధృవీకరణ పత్రాలు", "ఆదాయం, కులం, నివాస, జనన ధృవీకరణ పత్రాలు మరియు రేషన్ కార్డులు."),
+        "hi": ("सरकारी प्रमाण पत्र", "आय, जाति, समुदाय, निवास, जन्म प्रमाण पत्र और राशन कार्ड।"),
+    },
+    "entrance-exams": {
+        "te": ("ప్రవేశ పరీక్షలు", "AP EAPCET/EAMCET, JEE Main, NEET UG, CUET, ECET, ICET మరియు PGECET."),
+        "hi": ("प्रवेश परीक्षाएं", "AP EAPCET/EAMCET, JEE Main, NEET UG, CUET, ECET, ICET और PGECET।"),
+    },
+    "scholarships": {
+        "te": ("స్కాలర్‌షిప్‌లు & విద్య", "జాతీయ/రాష్ట్ర స్కాలర్‌షిప్‌లు, ఫీజు రీయింబర్స్‌మెంట్ మరియు కళాశాల ప్రవేశాలు."),
+        "hi": ("छात्रवृत्ति और शिक्षा", "राष्ट्रीय/राज्य छात्रवृत्ति, शुल्क प्रतिपूर्ति, कॉलेज और विश्वविद्यालय प्रवेश।"),
+    },
+    "recruitment": {
+        "te": ("నియామకాలు & ఉపాధి", "UPSC, SSC, రైల్వే, బ్యాంకింగ్, రాష్ట్ర PSC, పోలీసు మరియు ఉపాధ్యాయ నియామకాలు."),
+        "hi": ("भर्ती और रोजगार", "UPSC, SSC, रेलवे, बैंकिंग, राज्य PSC, पुलिस और शिक्षण भर्ती।"),
+    },
+    "banking": {
+        "te": ("బ్యాంకింగ్ & ఆర్థిక వివరాలు", "ఖాతా సంఖ్య, IFSC, పాస్‌బుక్ పేరు ధృవీకరణ మరియు DBT తనిఖీలు."),
+        "hi": ("बैंकिंग और वित्तीय विवरण", "खाता संख्या, IFSC, पासबुक धारक सत्यापन और DBT तत्परता जांच।"),
+    },
+    "welfare": {
+        "te": ("సంక్షేమ & ప్రజా సేవలు", "పెన్షన్ దరఖాస్తులు, గృహనిర్మాణ పథకాలు, ఉపాధి నమోదు మరియు సంక్షేమ పథకాలు."),
+        "hi": ("कल्याण और लोक सेवाएं", "पेंशन आवेदन, आवास योजनाएं, रोजगार पंजीकरण और कल्याण योजनाएं।"),
+    },
+}
+
+SERVICE_TRANSLATIONS = {
+    "ap-eapcet": {
+        "te": (
+            "AP EAPCET / EAMCET",
+            "ఇంజనీరింగ్, అగ్రికల్చర్ & ఫార్మసీ ప్రవేశ పరీక్ష సమర్పణకు ముందు తనిఖీ.",
+            "పరీక్ష సంవత్సరానికి కనీసం 16 సంవత్సరాల వయస్సు మరియు 10+2 పూర్తి/చదువుతూ ఉండాలి.",
+        ),
+        "hi": (
+            "AP EAPCET / EAMCET",
+            "इंजीनियरिंग, कृषि और फार्मेसी प्रवेश परीक्षा की पूर्व-प्रस्तुति जांच।",
+            "आवेदक की आयु कम से कम 16 वर्ष होनी चाहिए और 10+2 उत्तीर्ण/अध्ययनरत होना चाहिए।",
+        ),
+    },
+    "jee-main": {
+        "te": (
+            "JEE Main",
+            "జాతీయ ఇంజనీరింగ్ ప్రవేశ దరఖాస్తు ధృవీకరణ & పత్రాల పోలిక.",
+            "12వ తరగతి లేదా తత్సమాన పరీక్ష ఉత్తీర్ణులై లేదా చదువుతూ ఉండాలి.",
+        ),
+        "hi": (
+            "JEE Main",
+            "राष्ट्रीय इंजीनियरिंग प्रवेश आवेदन सत्यापन और दस्तावेज़ क्रॉस-चेक।",
+            "कक्षा 12 या समकक्ष परीक्षा उत्तीर्ण या उपस्थित।",
+        ),
+    },
+    "neet-ug": {
+        "te": (
+            "NEET UG",
+            "వయస్సు మరియు పత్రాల తనిఖీతో వైద్య ప్రవేశ సమర్పణకు ముందు ధృవీకరణ.",
+            "కనీస వయస్సు 17 సంవత్సరాలు.",
+        ),
+        "hi": (
+            "NEET UG",
+            "आयु और दस्तावेज़ जांच के साथ मेडिकल प्रवेश पूर्व-प्रस्तुति सत्यापन।",
+            "न्यूनतम आयु 17 वर्ष।",
+        ),
+    },
+    "income-certificate": {
+        "te": (
+            "ఆదాయ ధృవీకరణ పత్రం",
+            "రాష్ట్ర రెవెన్యూ ఆదాయ ధృవీకరణ పత్రం దరఖాస్తు ధృవీకరణ.",
+            "అధికారిక కుటుంబ ఆదాయ ధృవీకరణ పత్రం కోరే పౌరులకు అందుబాటులో ఉంది.",
+        ),
+        "hi": (
+            "आय प्रमाण पत्र",
+            "राज्य राजस्व आय प्रमाण पत्र आवेदन सत्यापन।",
+            "आधिकारिक पारिवारिक आय प्रमाणन चाहने वाले निवासियों के लिए खुला।",
+        ),
+    },
+    "caste-certificate": {
+        "te": (
+            "కుల / సముదాయ ధృవీకరణ పత్రం",
+            "కుల మరియు సముదాయ ధృవీకరణ పత్రం కోసం సమర్పణకు ముందు తనిఖీ.",
+            "కుల/సముదాయ ధృవీకరణ కోరే పౌరులకు వర్తిస్తుంది.",
+        ),
+        "hi": (
+            "जाति / समुदाय प्रमाण पत्र",
+            "जाति और समुदाय प्रमाण पत्र अनुरोधों के लिए पूर्व-प्रस्तुति जांच।",
+            "जाति/समुदाय सत्यापन का अनुरोध करने वाले नागरिकों के लिए लागू।",
+        ),
+    },
+    "post-matric-scholarship": {
+        "te": (
+            "పోస్ట్-మెట్రిక్ స్కాలర్‌షిప్",
+            "ఆదాయం, కళాశాల మరియు DBT బ్యాంక్ తనిఖీలతో స్కాలర్‌షిప్ ధృవీకరణ.",
+            "వార్షిక కుటుంబ ఆదాయ పరిమితి వర్తిస్తుంది (డెమో నియమం: <= INR 2,50,000).",
+        ),
+        "hi": (
+            "पोस्ट-मैट्रिक छात्रवृत्ति",
+            "आय, संस्थान और DBT बैंक जांच के साथ छात्रवृत्ति सत्यापन।",
+            "योजना के नियमों के अनुसार वार्षिक पारिवारिक आय सीमा लागू (डेमो नियम: <= INR 2,50,000)।",
+        ),
+    },
+    "dbt-bank-verification": {
+        "te": (
+            "DBT బ్యాంకింగ్ వివరాల తనిఖీ",
+            "బ్యాంక్ ఖాతా ఫార్మాట్, IFSC మరియు పాస్‌బుక్ పేరు సరిపోలికను ధృవీకరించండి.",
+            "ఫార్మాట్ మరియు పత్రాల పోలిక మాత్రమే. ప్రత్యక్ష బ్యాంక్ ధృవీకరణకు అధికారిక API అవసరం.",
+        ),
+        "hi": (
+            "DBT बैंकिंग विवरण जांच",
+            "बैंक खाता प्रारूप, IFSC और पासबुक धारक नाम की एकरूपता सत्यापित करें।",
+            "केवल प्रारूप और दस्तावेज़ तुलना। लाइव बैंक स्वामित्व सत्यापन के लिए अधिकृत बैंकिंग API आवश्यक है।",
+        ),
+    },
+    "ssc-cgl": {
+        "te": (
+            "SSC / ప్రభుత్వ నియామకం",
+            "పేరు, పుట్టిన తేదీ, వయస్సు అర్హత మరియు పత్రాల కోసం నియామక దరఖాస్తు తనిఖీ.",
+            "సాధారణ వయస్సు పరిమితి 18–32 సంవత్సరాలు (అడ్మిన్ ద్వారా మార్చవచ్చు).",
+        ),
+        "hi": (
+            "SSC / सरकारी भर्ती",
+            "नाम, जन्म तिथि, आयु पात्रता और प्रमाण पत्रों के लिए भर्ती आवेदन जांच।",
+            "सामान्य आयु सीमा 18–32 वर्ष (एडमिन द्वारा कॉन्फ़िगर करने योग्य)।",
+        ),
+    },
+    "pension-scheme": {
+        "te": (
+            "సామాజిక భద్రతా పెన్షన్",
+            "వయస్సు మరియు బ్యాంక్ DBT ధృవీకరణతో సంక్షేమ పెన్షన్ తనిఖీ.",
+            "డెమో నియమం: దరఖాస్తుదారు వయస్సు 60+ సంవత్సరాలు ఉండాలి.",
+        ),
+        "hi": (
+            "सामाजिक सुरक्षा पेंशन",
+            "आयु और बैंक DBT सत्यापन के साथ कल्याण पेंशन पूर्व-प्रस्तुति जांच।",
+            "डेमो नियम: आवेदक की आयु 60+ वर्ष होनी चाहिए।",
+        ),
+    },
+}
+
+DOC_NAME_TRANSLATIONS = {
+    "ssc_memo": {"te": "SSC మార్కుల మెమో", "hi": "SSC अंक पत्र"},
+    "birth_cert": {"te": "జనన ధృవీకరణ పత్రం", "hi": "जन्म प्रमाण पत्र"},
+    "caste_cert": {"te": "కుల / వర్గ ధృవీకరణ పత్రం", "hi": "जाति / श्रेणी प्रमाण पत्र"},
+    "income_cert": {"te": "ఆదాయ ధృవీకరణ పత్రం", "hi": "आय प्रमाण पत्र"},
+    "income_proof": {"te": "ఆదాయ ఆధారం / జీతం స్లిప్", "hi": "आय प्रमाण / वेतन पर्ची"},
+    "bank_passbook": {"te": "బ్యాంక్ పాస్‌బుక్ / స్టేట్‌మెంట్", "hi": "बैंक पासबुक / विवरण"},
+    "id_proof": {"te": "గుర్తింపు పత్రం (డెమో)", "hi": "पहचान प्रमाण (डेमो)"},
+}
+
+
+def translate_category(cat, lang: str | None = None) -> dict:
+    lang = lang or get_current_lang()
+    if lang in ("te", "hi") and cat.slug in CATEGORY_TRANSLATIONS:
+        name, desc = CATEGORY_TRANSLATIONS[cat.slug][lang]
+        return {"name": name, "description": desc}
+    return {"name": cat.name, "description": cat.description or ""}
+
+
+def translate_service(svc, lang: str | None = None) -> dict:
+    lang = lang or get_current_lang()
+    if lang in ("te", "hi") and svc.slug in SERVICE_TRANSLATIONS:
+        name, short_desc, elig = SERVICE_TRANSLATIONS[svc.slug][lang]
+        return {"name": name, "short_description": short_desc, "eligibility_summary": elig}
+    return {
+        "name": svc.name,
+        "short_description": svc.short_description,
+        "eligibility_summary": svc.eligibility_summary or "",
+    }
+
+
+def translate_doc_name(doc_req, lang: str | None = None) -> str:
+    lang = lang or get_current_lang()
+    if lang in ("te", "hi") and doc_req.doc_type in DOC_NAME_TRANSLATIONS:
+        return DOC_NAME_TRANSLATIONS[doc_req.doc_type][lang]
+    return doc_req.display_name
+
+
+def translate_suggestion(s, lang: str | None = None) -> dict:
+    lang = lang or get_current_lang()
+    reason = s.reason or ""
+    if lang == "en":
+        return {"title": f"{s.field_key.replace('_', ' ').title()} — {s.error_type.replace('_', ' ').title()}", "reason": reason}
+    if lang == "te":
+        err_lbl = "సమీక్ష అవసరం" if "review" in s.error_type else "సరిపోలలేదు"
+        reason_tr = _translate_reason_suffix(reason, lang)
+        if reason_tr == reason:
+            reason_tr = f"దరఖాస్తు విలువ '{s.current_value}' మరియు {s.source_document} లోని విలువ '{s.suggested_value}' మధ్య తేడా గుర్తించబడింది. దయచేసి మీ అసలు పత్రంతో సరిచూసుకోండి."
+        return {"title": f"{s.field_key.replace('_', ' ').title()} — {err_lbl}", "reason": reason_tr}
+    err_lbl = "समीक्षा आवश्यक" if "review" in s.error_type else "मेल नहीं खाता"
+    reason_tr = _translate_reason_suffix(reason, lang)
+    if reason_tr == reason:
+        reason_tr = f"आवेदन मान '{s.current_value}' और {s.source_document} के मान '{s.suggested_value}' के बीच अंतर पाया गया। कृपया अपने मूल दस्तावेज़ से पुष्टि करें।"
+    return {"title": f"{s.field_key.replace('_', ' ').title()} — {err_lbl}", "reason": reason_tr}

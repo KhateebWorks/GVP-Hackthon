@@ -41,11 +41,12 @@
     <p class="section-sub">Configurable rules, fields, and document requirements — never hardcoded to a single portal.</p>
     <div class="grid grid-3">
       {% for cat in categories %}
+        {% set cat_tr = tr_category(cat) %}
         <div class="card">
-          <h3>{{ cat.name }}</h3>
-          <p>{{ cat.description }}</p>
+          <h3>{{ cat_tr.name }}</h3>
+          <p>{{ cat_tr.description }}</p>
           <div style="margin-top:0.85rem;">
-            <a class="btn btn-outline btn-sm" href="{{ url_for('public.services', category=cat.slug) }}">View Services &rarr;</a>
+            <a class="btn btn-outline btn-sm" href="{{ url_for('public.services', category=cat.slug) }}">{{ t('btn_view_services') }}</a>
           </div>
         </div>
       {% endfor %}

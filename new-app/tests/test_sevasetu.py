@@ -269,6 +269,28 @@ def test_real_world_so_splitting_and_fallback_patterns(app):
     assert by_key["pin_code"] == "530001"
 
 
+def test_catalog_language_sync_and_exclusive_filtering(client):
+    # Toggle to Hindi and inspect Service Catalog
+    client.get("/lang/hi")
+    html_hi = client.get("/services").get_data(as_text=True)
+    assert "सभी श्रेणियां" in html_hi
+    assert "इंजीनियरिंग, कृषि और फार्मेसी प्रवेश परीक्षा" in html_hi
+
+    # Exclusive category filter: only Entrance Examinations visible
+    html_filtered = client.get("/services?category=entrance-exams").get_data(as_text=True)
+    assert 'data-category="entrance-exams"' in html_filtered
+    assert 'data-category="certificates"' not in html_filtered
+    assert 'data-category="banking"' not in html_filtered
+
+    # Toggle to Telugu and check activeLanguage in assistant API
+    client.get("/lang/te")
+    html_te = client.get("/services").get_data(as_text=True)
+    assert "అన్ని వర్గాలు" in html_te
+    ai_res = client.post("/api/v1/assistant", json={"question": "DOB mismatch", "activeLanguage": "te"}).get_json()
+    assert ai_res["language"] == "te"
+    assert "పుట్టిన తేదీ" in ai_res["answer"]
+
+
 def test_pdf_report_download_and_admin_rbac(client, app):
     # Citizen blocked from admin
     _login(client, "demo@sevasetu.ai", "Demo@123")

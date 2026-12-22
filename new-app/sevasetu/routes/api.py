@@ -3,7 +3,7 @@ from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
 
 from sevasetu.engine.assistant import answer_assistant_question
-from sevasetu.i18n import get_current_lang
+from sevasetu.i18n import get_current_lang, translate_comparison, translate_validation_result
 from sevasetu.models import Application, CorrectionSuggestion, Service, ServiceCategory, db
 from sevasetu.services import (
     apply_correction_decision,
@@ -183,22 +183,33 @@ def validate_api(app_id):
     app_obj, err = _check_owner(app_id)
     if err:
         return err
+    data = request.get_json(silent=True) or {}
+    active_lang = data.get("activeLanguage") or data.get("language") or request.args.get("lang") or get_current_lang()
     sess = run_validation(app_obj, user=current_user)
     return jsonify({
         "session_id": sess.id,
+        "language": active_lang,
         "readiness_score": sess.readiness_score,
         "readiness_category": sess.readiness_category,
         "score_breakdown": sess.score_breakdown_json,
         "summary": sess.summary_json,
+        "results": [
+            {
+                "severity": r.severity,
+                "status": r.status,
+                **translate_validation_result(r, active_lang),
+            }
+            for r in sess.results
+        ],
         "comparisons": [
             {
                 "type": c.comparison_type,
                 "canonical_key": c.canonical_key,
-                "source_a": {"name": c.source_a_name, "label": c.source_a_label, "value": c.source_a_value},
+                "source_a": {"name": translate_comparison(c, active_lang)["source_a_name"], "label": c.source_a_label, "value": c.source_a_value},
                 "source_b": {"name": c.source_b_name, "label": c.source_b_label, "value": c.source_b_value},
                 "result": c.result,
                 "similarity_score": c.similarity_score,
-                "explanation": c.explanation,
+                "explanation": translate_comparison(c, active_lang)["explanation"],
             }
             for c in sess.comparisons
         ],
@@ -230,7 +241,7 @@ def decide_suggestion_api(app_id, suggestion_id):
 def assistant_api():
     data = request.get_json(silent=True) or {}
     question = (data.get("question") or "").strip()
-    lang = data.get("language") or get_current_lang()
+    lang = data.get("activeLanguage") or data.get("language") or get_current_lang()
     context = {}
     app_id = data.get("application_id")
     if app_id and current_user.is_authenticated:

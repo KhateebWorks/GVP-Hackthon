@@ -9,14 +9,16 @@
     {% if not selected_service %}
       <div class="grid grid-3">
         {% for svc in services %}
+          {% set cat_tr = tr_category(svc.category) %}
+          {% set svc_tr = tr_service(svc) %}
           <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
             <div>
-              <span class="badge badge-indigo">{{ svc.category.name }}</span>
-              <h3 style="margin-top:0.5rem;">{{ svc.name }}</h3>
-              <p>{{ svc.short_description }}</p>
+              <span class="badge badge-indigo">{{ cat_tr.name }}</span>
+              <h3 style="margin-top:0.5rem;">{{ svc_tr.name }}</h3>
+              <p>{{ svc_tr.short_description }}</p>
             </div>
             <div style="margin-top:1rem;">
-              <a class="btn btn-primary btn-sm" href="{{ url_for('dashboard.new_application', service=svc.slug) }}">Select Service &rarr;</a>
+              <a class="btn btn-primary btn-sm" href="{{ url_for('dashboard.new_application', service=svc.slug) }}">{{ t('btn_start_validation') }}</a>
             </div>
           </div>
         {% endfor %}

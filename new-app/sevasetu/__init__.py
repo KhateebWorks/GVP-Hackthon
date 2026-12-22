@@ -12,7 +12,11 @@ from sevasetu.i18n import (
     get_current_lang,
     translate,
     translate_badge,
+    translate_category,
     translate_comparison,
+    translate_doc_name,
+    translate_service,
+    translate_suggestion,
     translate_validation_result,
 )
 from sevasetu.models import Translation, User, db
@@ -63,6 +67,10 @@ def create_app(config_name: str | None = None) -> Flask:
         return {
             "t": lambda k: translate(k, lang, db_overrides),
             "tr_badge": lambda v: translate_badge(v, lang),
+            "tr_category": lambda c: translate_category(c, lang),
+            "tr_service": lambda s: translate_service(s, lang),
+            "tr_doc_name": lambda d: translate_doc_name(d, lang),
+            "tr_suggestion": lambda s: translate_suggestion(s, lang),
             "tr_comparison": lambda c: translate_comparison(c, lang),
             "tr_result": lambda r: translate_validation_result(r, lang),
             "current_lang": lang,

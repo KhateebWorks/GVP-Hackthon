@@ -81,16 +81,16 @@
 
       <!-- Documents & Smart Checklist -->
       <div class="card" id="documents">
-        <h2 style="margin:0 0 0.85rem;font-size:1.15rem;color:var(--navy);">Smart Document Checklist &amp; Upload</h2>
+        <h2 style="margin:0 0 0.85rem;font-size:1.15rem;color:var(--navy);">{{ t('checklist_heading') }}</h2>
         <div class="table-wrap" style="margin-bottom:1rem;">
           <table class="data-table">
-            <thead><tr><th>Document</th><th>Req</th><th>Status</th></tr></thead>
+            <thead><tr><th>{{ t('lbl_document') }}</th><th>{{ t('lbl_req') }}</th><th>{{ t('val_col_status') }}</th></tr></thead>
             <tbody>
               {% for req in app_obj.service.doc_requirements %}
                 <tr>
-                  <td><strong>{{ req.display_name }}</strong><br><span style="font-size:0.78rem;color:var(--muted);">{{ req.allowed_formats | upper }}</span></td>
-                  <td>{% if req.is_mandatory %}<span class="badge badge-critical">Mandatory</span>{% else %}<span class="badge badge-low">Optional</span>{% endif %}</td>
-                  <td>{% if req.doc_type in uploaded_types %}<span class="badge badge-match">Uploaded</span>{% else %}<span class="badge badge-missing">Missing</span>{% endif %}</td>
+                  <td><strong>{{ tr_doc_name(req) }}</strong><br><span style="font-size:0.78rem;color:var(--muted);">{{ req.allowed_formats | upper }}</span></td>
+                  <td>{% if req.is_mandatory %}<span class="badge badge-critical">{{ t('badge_mandatory') }}</span>{% else %}<span class="badge badge-low">{{ t('badge_optional') }}</span>{% endif %}</td>
+                  <td>{% if req.doc_type in uploaded_types %}<span class="badge badge-match">{{ t('badge_uploaded') }}</span>{% else %}<span class="badge badge-missing">{{ tr_badge('missing') }}</span>{% endif %}</td>
                 </tr>
               {% endfor %}
             </tbody>
@@ -99,10 +99,10 @@
 
         <form method="post" action="{{ url_for('dashboard.upload_document', app_id=app_obj.id) }}" enctype="multipart/form-data" style="background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;padding:1rem;margin-bottom:1.15rem;">
           <div class="form-group">
-            <label class="form-label">Document Type</label>
+            <label class="form-label">{{ t('lbl_document') }}</label>
             <select name="doc_type" class="form-control">
               {% for req in app_obj.service.doc_requirements %}
-                <option value="{{ req.doc_type }}">{{ req.display_name }}</option>
+                <option value="{{ req.doc_type }}">{{ tr_doc_name(req) }}</option>
               {% endfor %}
               <option value="supporting_doc">Other Supporting Document</option>
             </select>
@@ -114,20 +114,20 @@
           <button type="submit" class="btn btn-navy btn-sm">{{ t('btn_upload_doc') }}</button>
         </form>
 
-        <h3 style="font-size:0.95rem;color:var(--indigo);margin:0 0 0.6rem;">Uploaded Documents ({{ app_obj.documents | length }})</h3>
+        <h3 style="font-size:0.95rem;color:var(--indigo);margin:0 0 0.6rem;">{{ t('lbl_uploaded_docs') }} ({{ app_obj.documents | length }})</h3>
         {% for d in app_obj.documents %}
           <div style="border:1px solid var(--border);border-radius:9px;padding:0.75rem;margin-bottom:0.65rem;background:#fff;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
               <div>
                 <strong>{{ d.doc_type.replace('_', ' ').title() }}</strong> &mdash; {{ d.original_filename }}
                 <div style="margin-top:0.25rem;">
-                  <span class="badge badge-{{ d.quality_status }}">Quality: {{ d.quality_status }} ({{ d.quality_score or 0 }})</span>
+                  <span class="badge badge-{{ d.quality_status }}">{{ t('lbl_quality') }}: {{ d.quality_status }} ({{ d.quality_score or 0 }})</span>
                   <span class="badge badge-indigo">{{ d.ocr_engine or 'n/a' }}</span>
-                  <span class="badge badge-teal">Conf: {{ d.ocr_confidence or 0 }}%</span>
+                  <span class="badge badge-teal">{{ t('lbl_conf') }}: {{ d.ocr_confidence or 0 }}%</span>
                 </div>
               </div>
               <form method="post" action="{{ url_for('dashboard.delete_document', app_id=app_obj.id, doc_id=d.id) }}">
-                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                <button type="submit" class="btn btn-danger btn-sm">{{ t('lbl_remove') }}</button>
               </form>
             </div>
             {% if d.quality_issues_json %}
@@ -137,13 +137,13 @@
             {% endif %}
             {% if d.extracted_items %}
               <details style="margin-top:0.5rem;font-size:0.82rem;">
-                <summary style="cursor:pointer;color:var(--indigo);font-weight:600;">View {{ d.extracted_items | length }} Extracted Field(s)</summary>
+                <summary style="cursor:pointer;color:var(--indigo);font-weight:600;">{{ t('lbl_view_extracted') }} ({{ d.extracted_items | length }})</summary>
                 <div style="margin-top:0.4rem;">
                   {% for ef in d.extracted_items %}
                     <div style="padding:0.2rem 0;border-bottom:1px solid #f1f5f9;">
                       <strong>{{ ef.original_label }}</strong>: {{ ef.extracted_value }}
                       <span class="badge badge-indigo" style="margin-left:0.3rem;">{{ ef.canonical_key or 'unmapped' }}</span>
-                      {% if ef.mapping_status == 'ambiguous' %}<span class="badge badge-ambiguous">Needs Review</span>{% endif %}
+                      {% if ef.mapping_status == 'ambiguous' %}<span class="badge badge-ambiguous">{{ tr_badge('review') }}</span>{% endif %}
                     </div>
                   {% endfor %}
                 </div>
@@ -151,7 +151,7 @@
             {% endif %}
           </div>
         {% else %}
-          <p style="font-size:0.88rem;color:var(--muted);">No documents uploaded yet.</p>
+          <p style="font-size:0.88rem;color:var(--muted);">{{ t('lbl_no_docs') }}</p>
         {% endfor %}
       </div>
     </div>
@@ -172,36 +172,37 @@
 
     <!-- Correction Suggestions -->
     <div class="card" id="suggestions" style="margin-bottom:1.5rem;">
-      <h2 style="margin:0 0 0.85rem;font-size:1.15rem;color:var(--navy);">Intelligent Correction Assistant ({{ suggestions | length }} Pending)</h2>
+      <h2 style="margin:0 0 0.85rem;font-size:1.15rem;color:var(--navy);">{{ t('ai_assistant_heading') }} ({{ suggestions | length }} {{ t('ai_pending') }})</h2>
       {% for s in suggestions %}
+        {% set s_tr = tr_suggestion(s) %}
         <div style="border:1px solid var(--border);border-left:4px solid var(--warning);border-radius:10px;padding:1rem;margin-bottom:0.85rem;background:#fff;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-            <strong>{{ s.field_key.replace('_', ' ').title() }} &mdash; {{ s.error_type.replace('_', ' ').title() }}</strong>
-            <span class="badge badge-{{ s.severity }}">{{ s.severity }}</span>
+            <strong>{{ s_tr.title }}</strong>
+            <span class="badge badge-{{ s.severity }}">{{ tr_badge(s.severity) }}</span>
           </div>
-          <p style="margin:0.45rem 0;font-size:0.88rem;">{{ s.reason }}</p>
+          <p style="margin:0.45rem 0;font-size:0.88rem;">{{ s_tr.reason }}</p>
           <div style="font-size:0.86rem;background:#f8fafc;padding:0.55rem 0.75rem;border-radius:8px;margin-bottom:0.75rem;">
-            <strong>Current:</strong> <code>{{ s.current_value }}</code> &nbsp; | &nbsp;
-            <strong>Document Value ({{ s.source_document }}):</strong> <code>{{ s.suggested_value }}</code>
+            <strong>{{ t('ai_current') }}</strong> <code>{{ s.current_value }}</code> &nbsp; | &nbsp;
+            <strong>{{ t('ai_doc_value') }} ({{ s.source_document }}):</strong> <code>{{ s.suggested_value }}</code>
           </div>
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
             <form method="post" action="{{ url_for('dashboard.decide_suggestion', app_id=app_obj.id, suggestion_id=s.id) }}">
               <input type="hidden" name="decision" value="accepted">
-              <button type="submit" class="btn btn-success btn-sm">Accept Suggested Value</button>
+              <button type="submit" class="btn btn-success btn-sm">{{ t('btn_accept_suggested') }}</button>
             </form>
             <form method="post" action="{{ url_for('dashboard.decide_suggestion', app_id=app_obj.id, suggestion_id=s.id) }}">
               <input type="hidden" name="decision" value="rejected">
-              <button type="submit" class="btn btn-outline btn-sm">Keep Existing Value</button>
+              <button type="submit" class="btn btn-outline btn-sm">{{ t('btn_keep_existing') }}</button>
             </form>
             <form method="post" action="{{ url_for('dashboard.decide_suggestion', app_id=app_obj.id, suggestion_id=s.id) }}" style="display:flex;gap:0.4rem;align-items:center;">
               <input type="hidden" name="decision" value="manual_review">
-              <input type="text" name="manual_value" class="form-control" style="max-width:210px;padding:0.32rem 0.55rem;font-size:0.84rem;" placeholder="Enter custom value" value="{{ s.current_value }}">
-              <button type="submit" class="btn btn-navy btn-sm">Save Manual Edit</button>
+              <input type="text" name="manual_value" class="form-control" style="max-width:210px;padding:0.32rem 0.55rem;font-size:0.84rem;" placeholder="{{ t('ph_custom_value') }}" value="{{ s.current_value }}">
+              <button type="submit" class="btn btn-navy btn-sm">{{ t('btn_save_manual') }}</button>
             </form>
           </div>
         </div>
       {% else %}
-        <p style="color:var(--muted);">No pending correction suggestions.</p>
+        <p style="color:var(--muted);">{{ t('ai_no_suggestions') }}</p>
       {% endfor %}
     </div>
 

@@ -1,47 +1,68 @@
 {% extends "base.html" %}
-{% block title %}Services — SevaSetu AI{% endblock %}
+{% block title %}{{ t('catalog_title') }} — SevaSetu AI{% endblock %}
 {% block content %}
 <section class="section">
   <div class="container">
-    <h1 class="section-title">Application Service Catalog</h1>
-    <p class="section-sub">Select a service to start a guided pre-submission validation with dynamic fields and configurable rules.</p>
+    <h1 class="section-title">{{ t('catalog_title') }}</h1>
+    <p class="section-sub">{{ t('catalog_sub') }}</p>
 
-    <form method="get" class="card" style="margin-bottom:1.5rem;display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
-      <input type="text" name="q" value="{{ q }}" class="form-control" style="max-width:340px;" placeholder="Search services (e.g., EAPCET, Scholarship, Income)...">
-      <select name="category" class="form-control" style="max-width:260px;">
-        <option value="">All Categories</option>
+    <form method="get" id="catalog-filter-form" class="card" style="margin-bottom:1.75rem;display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
+      <input type="text" name="q" id="catalog-search" value="{{ q }}" class="form-control" style="max-width:360px;" placeholder="{{ t('search_placeholder') }}">
+      <select name="category" id="catalog-category-select" class="form-control" style="max-width:280px;">
+        <option value="">{{ t('all_categories') }}</option>
         {% for c in categories %}
-          <option value="{{ c.slug }}" {% if selected_cat == c.slug %}selected{% endif %}>{{ c.name }}</option>
+          <option value="{{ c.slug }}" {% if selected_cat == c.slug %}selected{% endif %}>{{ tr_category(c).name }}</option>
         {% endfor %}
       </select>
-      <button type="submit" class="btn btn-navy">Filter</button>
-      <a href="{{ url_for('public.services') }}" class="btn btn-outline">Reset</a>
+      <button type="submit" class="btn btn-navy">{{ t('btn_filter') }}</button>
+      <a href="{{ url_for('public.services') }}" id="catalog-reset-btn" class="btn btn-outline">{{ t('btn_reset') }}</a>
     </form>
 
-    <div class="grid grid-3">
-      {% for svc in services %}
-        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
-          <div>
-            <span class="badge badge-indigo">{{ svc.category.name }}</span>
-            <h3 style="margin-top:0.55rem;">{{ svc.name }}</h3>
-            <p>{{ svc.short_description }}</p>
-            {% if svc.eligibility_summary %}
-              <p style="margin-top:0.55rem;font-size:0.82rem;"><strong>Eligibility:</strong> {{ svc.eligibility_summary }}</p>
-            {% endif %}
-            <p style="margin-top:0.55rem;font-size:0.82rem;">
-              <strong>Required Docs:</strong>
-              {% set mand = svc.doc_requirements | selectattr('is_mandatory') | map(attribute='display_name') | list %}
-              {{ mand | join(', ') if mand else 'None configured' }}
-            </p>
-          </div>
-          <div style="margin-top:1rem;display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:0.78rem;color:var(--muted);">Rules v{{ svc.current_version }}</span>
-            <a class="btn btn-primary btn-sm" href="{{ url_for('dashboard.new_application', service=svc.slug) }}">Start Validation &rarr;</a>
-          </div>
-        </div>
-      {% else %}
-        <div class="card"><p>No services matched your filter criteria.</p></div>
+    <div id="catalog-sections">
+      {% for c in categories %}
+        {% set cat_tr = tr_category(c) %}
+        {% set cat_services = services | selectattr('category_id', 'equalto', c.id) | list %}
+        {% if cat_services %}
+          <section class="category-section" data-category="{{ c.slug }}" style="margin-bottom:2.25rem;{% if selected_cat and selected_cat != c.slug %}display:none;{% endif %}">
+            <div style="border-bottom:2px solid var(--border);padding-bottom:0.45rem;margin-bottom:1rem;">
+              <h2 style="margin:0;color:var(--navy);font-size:1.3rem;">{{ cat_tr.name }}</h2>
+              <p style="margin:0.2rem 0 0;color:var(--muted);font-size:0.88rem;">{{ cat_tr.description }}</p>
+            </div>
+            <div class="grid grid-3">
+              {% for svc in cat_services %}
+                {% set svc_tr = tr_service(svc) %}
+                <div class="card service-card" data-category="{{ c.slug }}" data-search="{{ (svc.name ~ ' ' ~ svc_tr.name ~ ' ' ~ svc.short_description ~ ' ' ~ svc_tr.short_description) | lower }}" style="display:flex;flex-direction:column;justify-content:space-between;">
+                  <div>
+                    <span class="badge badge-indigo">{{ cat_tr.name }}</span>
+                    <h3 style="margin-top:0.55rem;">{{ svc_tr.name }}</h3>
+                    <p>{{ svc_tr.short_description }}</p>
+                    {% if svc_tr.eligibility_summary %}
+                      <p style="margin-top:0.55rem;font-size:0.82rem;"><strong>{{ t('lbl_eligibility') }}</strong> {{ svc_tr.eligibility_summary }}</p>
+                    {% endif %}
+                    <p style="margin-top:0.55rem;font-size:0.82rem;">
+                      <strong>{{ t('lbl_required_docs') }}</strong>
+                      {% set mand_docs = svc.doc_requirements | selectattr('is_mandatory') | list %}
+                      {% if mand_docs %}
+                        {% for dr in mand_docs %}{{ tr_doc_name(dr) }}{% if not loop.last %}, {% endif %}{% endfor %}
+                      {% else %}
+                        {{ t('lbl_none_configured') }}
+                      {% endif %}
+                    </p>
+                  </div>
+                  <div style="margin-top:1rem;display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:0.78rem;color:var(--muted);">{{ t('lbl_rules') }} v{{ svc.current_version }}</span>
+                    <a class="btn btn-primary btn-sm" href="{{ url_for('dashboard.new_application', service=svc.slug) }}">{{ t('btn_start_validation') }}</a>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </section>
+        {% endif %}
       {% endfor %}
+    </div>
+
+    <div id="catalog-empty-state" class="card" style="display:{% if services %}none{% else %}block{% endif %};">
+      <p>{{ t('catalog_empty') }}</p>
     </div>
   </div>
 </section>
