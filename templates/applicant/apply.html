@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+{% block title %}{{ service.name }} | {{ app_name }}{% endblock %}
+{% block content %}
+<div class="ss-container ss-section">
+  <div class="ss-between ss-mb-2">
+    <div>
+      <div class="ss-flex" style="gap:8px; flex-wrap:wrap;">
+        <span class="ss-badge ss-badge-sage" id="app-ref-badge">{% if application_id %}Loading...{% else %}New Draft{% endif %}</span>
+        <span id="app-status-badge"></span>
+        <span class="ss-badge ss-badge-amber">Demo Config</span>
+      </div>
+      <h1 class="ss-mt-1" style="font-size:28px;">{{ service.name }}</h1>
+      <p class="ss-small ss-muted ss-mt-1">{{ service.description }}</p>
+    </div>
+    <div class="ss-flex" style="flex-wrap:wrap;">
+      <button type="button" class="ss-btn ss-btn-outline ss-btn-sm" id="btn-save-draft" {% if read_only %}disabled{% endif %}>{{ tr('btn_save_draft') }}</button>
+      <button type="button" class="ss-btn ss-btn-primary ss-btn-sm" id="btn-run-validation" {% if read_only %}disabled{% endif %}>{{ tr('btn_validate') }}</button>
+      <a class="ss-btn ss-btn-secondary ss-btn-sm ss-hidden" id="btn-pdf-report" href="#">{{ tr('btn_download_pdf') }}</a>
+    </div>
+  </div>
+
+  <!-- Live Readiness Strip -->
+  <div class="ss-card ss-mb-3" id="readiness-strip" style="padding:16px 20px;">
+    <div class="ss-between">
+      <div>
+        <strong style="font-size:14px;">Application Readiness Score: <span id="readiness-value">0</span> / 100</strong>
+        <span class="ss-small ss-muted" style="margin-left:10px;" id="issues-summary-text">Save and run validation to compute readiness.</span>
+      </div>
+      <div class="ss-small ss-muted">{{ tr('principle') }}</div>
+    </div>
+    <div class="ss-meter ss-mt-1"><div class="ss-meter-fill" id="readiness-bar" style="width:0%"></div></div>
+    <div class="ss-small ss-muted ss-mt-1">{{ tr('readiness_disclaimer') }}</div>
+  </div>
+
+  <!-- Wizard Tabs -->
+  <div class="ss-stepper" role="tablist">
+    <button class="ss-step-tab active" data-tab="form" type="button">{{ tr('tab_form') }}</button>
+    <button class="ss-step-tab" data-tab="docs" type="button">{{ tr('tab_docs') }}</button>
+    <button class="ss-step-tab" data-tab="validate" type="button">{{ tr('tab_validate') }}</button>
+    {% if service.requires_banking %}
+      <button class="ss-step-tab" data-tab="banking" type="button">{{ tr('tab_banking') }}</button>
+    {% endif %}
+    {% if service.has_application_fee %}
+      <button class="ss-step-tab" data-tab="payment" type="button">{{ tr('tab_payment') }}</button>
+    {% endif %}
+    <button class="ss-step-tab" data-tab="submit" type="button">{{ tr('tab_submit') }}</button>
+  </div>
+
+  <!-- TAB 1: Form -->
+  <section id="tab-form" class="ss-card">
+    <div class="ss-between ss-mb-2">
+      <h3>Service-Specific Application Fields</h3>
+      <span class="ss-small ss-muted">Fields marked <span class="ss-req">*</span> are mandatory (configurable demo rules).</span>
+    </div>
+    <form id="dynamic-app-form" class="ss-grid ss-grid-2"></form>
+    <div class="ss-between ss-mt-3">
+      <span class="ss-small ss-muted">Language switches preserve saved draft data.</span>
+      <div class="ss-flex">
+        <button type="button" class="ss-btn ss-btn-outline" id="btn-save-continue" {% if read_only %}disabled{% endif %}>Save &amp; Next: Documents →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: Documents & OCR -->
+  <section id="tab-docs" class="ss-card ss-hidden">
+    <div class="ss-alert ss-alert-info ss-small">{{ tr('ocr_disclaimer') }}</div>
+    <div class="ss-between ss-mb-2">
+      <h3>Upload Supporting Documents (PDF, JPG, JPEG, PNG — max 5 MB)</h3>
+      <div class="ss-flex" style="gap:6px; flex-wrap:wrap;">
+        <a class="ss-btn ss-btn-outline ss-btn-sm" href="/api/demo/sample-pdf/identity">Sample ID PDF</a>
+        <a class="ss-btn ss-btn-outline ss-btn-sm" href="/api/demo/sample-pdf/income">Sample Income PDF</a>
+        <a class="ss-btn ss-btn-outline ss-btn-sm" href="/api/demo/sample-pdf/passbook">Sample Passbook PDF</a>
+      </div>
+    </div>
+
+    <div class="ss-card-muted ss-mb-3">
+      <form id="doc-upload-form" class="ss-flex" style="flex-wrap:wrap; align-items:flex-end;">
+        <div style="min-width:220px; flex:1;">
+          <label class="ss-label">Document Type</label>
+          <select class="ss-select" id="doc-type-select">
+            {% for d in service.required_docs %}
+              <option value="{{ d.doc_type }}">{{ d.label_en }}{% if d.required %} *{% endif %}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div style="min-width:240px; flex:1.5;">
+          <label class="ss-label">Choose File</label>
+          <input class="ss-input" type="file" id="doc-file-input" accept=".pdf,.jpg,.jpeg,.png" required {% if read_only %}disabled{% endif %}>
+        </div>
+        <button class="ss-btn ss-btn-primary" type="submit" {% if read_only %}disabled{% endif %}>Upload &amp; Extract OCR</button>
+      </form>
+    </div>
+
+    <div id="docs-list"><p class="ss-muted ss-small">No documents uploaded yet.</p></div>
+  </section>
+
+  <!-- TAB 3: Validation & Applicant-Controlled Corrections -->
+  <section id="tab-validate" class="ss-card ss-hidden">
+    <div class="ss-between ss-mb-2">
+      <div>
+        <h3>Hybrid Validation Report &amp; Correction Assistant</h3>
+        <p class="ss-small ss-muted">Confirmed format errors, potential inconsistencies, and uncertain AI signals are clearly separated. AI never silently modifies your data.</p>
+      </div>
+      <button type="button" class="ss-btn ss-btn-accent" id="btn-revalidate" {% if read_only %}disabled{% endif %}>{{ tr('btn_revalidate') }}</button>
+    </div>
+
+    <div id="comparison-banner" class="ss-grid ss-grid-4 ss-mb-3 ss-hidden"></div>
+    <div id="issues-container"><p class="ss-muted ss-small">Click <strong>Run AI Validation</strong> to inspect fields, documents, consistency, and banking.</p></div>
+
+    <div class="ss-mt-4">
+      <h4 class="ss-mb-2">Applicant-Confirmed Correction History</h4>
+      <div id="corrections-history" class="ss-small ss-muted">No corrections confirmed yet.</div>
+    </div>
+  </section>
+
+  <!-- TAB 4: Banking Validation -->
+  {% if service.requires_banking %}
+  <section id="tab-banking" class="ss-card ss-hidden">
+    <div class="ss-alert ss-alert-warning ss-small">
+      <strong>Security &amp; Separation Notice:</strong> {{ tr('bank_disclaimer') }} Never enter ATM PINs, UPI PINs, CVVs, OTPs, or net-banking passwords.
+    </div>
+    <div id="banking-status-banner" class="ss-mb-3"></div>
+    <form id="banking-form" class="ss-grid ss-grid-2">
+      <div class="ss-field">
+        <label class="ss-label">Account Holder Name<span class="ss-req">*</span></label>
+        <input class="ss-input" id="b-holder" placeholder="As printed on passbook" {% if read_only %}disabled{% endif %}>
+      </div>
+      <div class="ss-field">
+        <label class="ss-label">IFSC Code (11 chars)<span class="ss-req">*</span></label>
+        <div class="ss-flex" style="gap:8px;">
+          <input class="ss-input ss-mono" id="b-ifsc" maxlength="11" placeholder="SBIN0001234" {% if read_only %}disabled{% endif %}>
+          <button type="button" class="ss-btn ss-btn-outline ss-btn-sm" id="btn-ifsc-lookup">Lookup</button>
+        </div>
+        <div class="ss-help" id="ifsc-lookup-note">Demo directory includes SBIN0001234, HDFC0000123, ICIC0000456, PUNB0007890, CNRB0002468.</div>
+      </div>
+      <div class="ss-field">
+        <label class="ss-label">Bank Name<span class="ss-req">*</span></label>
+        <input class="ss-input" id="b-bank" placeholder="State Bank of India" {% if read_only %}disabled{% endif %}>
+      </div>
+      <div class="ss-field">
+        <label class="ss-label">Branch Name<span class="ss-req">*</span></label>
+        <input class="ss-input" id="b-branch" placeholder="Secunderabad Main Branch" {% if read_only %}disabled{% endif %}>
+      </div>
+      <div class="ss-field">
+        <label class="ss-label">Account Number (stored encrypted &amp; masked)<span class="ss-req">*</span></label>
+        <input class="ss-input ss-mono" id="b-acc" inputmode="numeric" placeholder="Leave blank to keep saved masked account" {% if read_only %}disabled{% endif %}>
+        <div class="ss-help" id="b-masked-note"></div>
+      </div>
+      <div class="ss-field">
+        <label class="ss-label">Confirm Account Number<span class="ss-req">*</span></label>
+        <input class="ss-input ss-mono" id="b-acc-confirm" inputmode="numeric" placeholder="Re-enter account number" {% if read_only %}disabled{% endif %}>
+      </div>
+      <div class="ss-field">
+        <label class="ss-label">Account Type<span class="ss-req">*</span></label>
+        <select class="ss-select" id="b-type" {% if read_only %}disabled{% endif %}>
+          <option value="Savings">Savings</option>
+          <option value="Current">Current</option>
+          <option value="Joint">Joint</option>
+        </select>
+      </div>
+      <div class="ss-field" style="display:flex; align-items:flex-end;">
+        <label style="display:flex; gap:8px; align-items:flex-start; font-size:13px; cursor:pointer;">
+          <input type="checkbox" id="b-consent" {% if read_only %}disabled{% endif %}>
+          <span>I consent to encrypted storage and optional authorised verification of my banking details.</span>
+        </label>
+      </div>
+      <div style="grid-column:1 / -1;" class="ss-flex" >
+        <button type="submit" class="ss-btn ss-btn-primary" {% if read_only %}disabled{% endif %}>Save &amp; Run Basic Format Validation</button>
+        <button type="button" class="ss-btn ss-btn-accent" id="btn-bank-verify-ext" {% if read_only %}disabled{% endif %}>{{ tr('btn_verify_bank') }}</button>
+        <button type="button" class="ss-btn ss-btn-outline ss-btn-sm" id="btn-bank-sim-timeout" {% if read_only %}disabled{% endif %}>Test Timeout Path</button>
+      </div>
+    </form>
+    <div id="banking-logs" class="ss-mt-3"></div>
+  </section>
+  {% endif %}
+
+  <!-- TAB 5: Optional Payment -->
+  {% if service.has_application_fee %}
+  <section id="tab-payment" class="ss-card ss-hidden">
+    <div class="ss-alert ss-alert-sage ss-small">
+      Optional Payment Module (Razorpay Test Mode) — completely independent from banking validation. No card details, UPI PINs, OTPs, or CVVs are stored.
+    </div>
+    <div class="ss-between ss-card-muted ss-mb-3">
+      <div>
+        <div class="ss-small ss-muted">Configured Demo Application Fee</div>
+        <h2 style="margin-top:2px;">₹{{ service.fee_amount_inr | int }}.00 INR</h2>
+        <div class="ss-small ss-muted" id="payment-mode-note">Checking gateway configuration...</div>
+      </div>
+      <button type="button" class="ss-btn ss-btn-accent" id="btn-pay-initiate" {% if read_only %}disabled{% endif %}>{{ tr('btn_pay_fee') }}</button>
+    </div>
+    <div id="simulated-checkout-box" class="ss-card ss-hidden ss-mb-3" style="border-color:var(--ss-amber);">
+      <span class="ss-badge ss-badge-warning">Simulated Razorpay Test Checkout (No Credentials Configured)</span>
+      <p class="ss-small ss-muted ss-mt-1" id="sim-order-info"></p>
+      <div class="ss-flex ss-mt-2" style="flex-wrap:wrap;">
+        <button type="button" class="ss-btn ss-btn-primary ss-btn-sm" id="sim-pay-success">Simulate Success</button>
+        <button type="button" class="ss-btn ss-btn-danger ss-btn-sm" id="sim-pay-fail">Simulate Failure</button>
+        <button type="button" class="ss-btn ss-btn-outline ss-btn-sm" id="sim-pay-cancel">Simulate Cancel</button>
+      </div>
+    </div>
+    <h4>Payment History &amp; Receipts</h4>
+    <div id="payments-history" class="ss-mt-2 ss-small ss-muted">No transactions yet.</div>
+  </section>
+  {% endif %}
+
+  <!-- TAB 6: Readiness & Submit -->
+  <section id="tab-submit" class="ss-card ss-hidden">
+    <h3>Final Readiness Summary &amp; Submission</h3>
+    <div class="ss-alert ss-alert-warning ss-mt-2 ss-small">{{ tr('readiness_disclaimer') }}</div>
+    <div id="readiness-breakdown-grid" class="ss-grid ss-grid-3 ss-mt-2 ss-mb-3"></div>
+    <div id="officer-remarks-box" class="ss-hidden ss-alert ss-alert-info ss-mb-3"></div>
+
+    <div class="ss-card-muted">
+      <label style="display:flex; gap:10px; align-items:flex-start; cursor:pointer; font-size:14px;">
+        <input type="checkbox" id="chk-acknowledge" {% if read_only %}disabled{% endif %}>
+        <span>I have reviewed the AI validation report, remaining issues, document extractions, and understand that readiness is <strong>not</strong> official approval. Final decisions remain with the government authority.</span>
+      </label>
+      <div class="ss-between ss-mt-3">
+        <a class="ss-btn ss-btn-outline" id="submit-pdf-link" href="#">{{ tr('btn_download_pdf') }}</a>
+        <button type="button" class="ss-btn ss-btn-accent ss-btn-lg" id="btn-submit-app" {% if read_only %}disabled{% endif %}>{{ tr('btn_submit') }}</button>
+      </div>
+    </div>
+
+    <div class="ss-mt-4">
+      <h4 class="ss-mb-2">Application Audit Trail</h4>
+      <div id="app-audit-list" class="ss-small ss-muted"></div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.SS_APP_CTX = {
+    service: {{ service | tojson }},
+    applicationId: {{ application_id | tojson }},
+    readOnly: {{ (read_only | default(false)) | tojson }},
+    lang: {{ lang | tojson }}
+  };
+</script>
+<script src="{{ url_for('static', filename='js/apply.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Public Services | {{ app_name }}{% endblock %}
+{% block content %}
+<div class="ss-container ss-section">
+  <div class="ss-between ss-mb-3">
+    <div>
+      <h1>{{ tr('nav_services') }}</h1>
+      <p class="ss-muted ss-mt-1">All service schemas, required documents, banking requirements, and fees below are configurable demonstration rules — NOT official government eligibility criteria.</p>
+    </div>
+    <a class="ss-btn ss-btn-accent" href="{{ url_for('pages.demo_page') }}">{{ tr('cta_start_demo') }}</a>
+  </div>
+
+  <div class="ss-grid ss-grid-2">
+    {% for svc in services %}
+    <div class="ss-card ss-card-hover">
+      <div class="ss-between ss-mb-2">
+        <span class="ss-badge ss-badge-sage">{{ svc.department_name or 'Demo Dept' }}</span>
+        <div class="ss-flex" style="gap:6px;">
+          {% if svc.requires_banking %}<span class="ss-badge ss-badge-info">Banking Validation</span>{% endif %}
+          {% if svc.has_application_fee %}
+            <span class="ss-badge ss-badge-amber">Fee: ₹{{ svc.fee_amount_inr | int }}</span>
+          {% else %}
+            <span class="ss-badge ss-badge-success">No Fee</span>
+          {% endif %}
+        </div>
+      </div>
+      <h2>{{ svc.name }}</h2>
+      <p class="ss-muted ss-mt-1">{{ svc.description }}</p>
+
+      <div class="ss-card-muted ss-mt-2" style="padding:14px;">
+        <div class="ss-small" style="font-weight:600; margin-bottom:6px;">Required Supporting Documents (Sample):</div>
+        <ul style="margin:0; padding-left:18px;" class="ss-small ss-muted">
+          {% for d in svc.required_docs %}
+            <li>{{ d.label_en }}{% if d.expiry_check %} <span class="ss-badge ss-badge-warning" style="font-size:10px; padding:1px 6px;">Expiry checked</span>{% endif %}</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="ss-between ss-mt-3">
+        <span class="ss-small ss-muted">{{ svc.fields_schema | length }} configurable fields</span>
+        {% if current_user and current_user.role == 'applicant' %}
+          <a class="ss-btn ss-btn-primary" href="{{ url_for('pages.apply_new_page', service_id=svc.id) }}">{{ tr('cta_apply') }} →</a>
+        {% elif current_user %}
+          <span class="ss-small ss-muted">Switch to Citizen role to apply</span>
+        {% else %}
+          <a class="ss-btn ss-btn-primary" href="{{ url_for('pages.login_page') }}">Sign In to Apply →</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

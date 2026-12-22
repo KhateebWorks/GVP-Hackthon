@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="{{ lang }}" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}{{ app_name }} — {{ app_tagline }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/sevasetu.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <div class="ss-principle-bar">
+    <div class="ss-container">
+      <span>{{ tr('principle') }}</span>
+      <span style="opacity:.85;">PS-INFRA-03 • Synthetic Demo Environment</span>
+    </div>
+  </div>
+
+  <header class="ss-nav">
+    <div class="ss-container ss-nav-inner">
+      <a class="ss-brand" href="{{ url_for('pages.index') }}">
+        <div class="ss-brand-mark">SS</div>
+        <div>
+          <span class="ss-brand-title">{{ app_name }}</span>
+          <span class="ss-brand-sub">{{ app_tagline }}</span>
+        </div>
+      </a>
+
+      <nav class="ss-nav-links" aria-label="Main navigation">
+        <a class="ss-nav-link {% if request.endpoint == 'pages.index' %}active{% endif %}" href="{{ url_for('pages.index') }}">{{ tr('nav_home') }}</a>
+        <a class="ss-nav-link {% if request.endpoint == 'pages.services_page' %}active{% endif %}" href="{{ url_for('pages.services_page') }}">{{ tr('nav_services') }}</a>
+        <a class="ss-nav-link {% if request.endpoint == 'pages.demo_page' %}active{% endif %}" href="{{ url_for('pages.demo_page') }}">{{ tr('nav_demo') }}</a>
+        {% if current_user %}
+          {% if current_user.role == 'applicant' %}
+            <a class="ss-nav-link {% if request.endpoint == 'pages.applicant_dashboard' %}active{% endif %}" href="{{ url_for('pages.applicant_dashboard') }}">{{ tr('nav_dashboard') }}</a>
+            <a class="ss-nav-link {% if request.endpoint == 'pages.my_applications_page' %}active{% endif %}" href="{{ url_for('pages.my_applications_page') }}">{{ tr('nav_applications') }}</a>
+          {% elif current_user.role == 'officer' %}
+            <a class="ss-nav-link {% if request.endpoint == 'pages.officer_dashboard' %}active{% endif %}" href="{{ url_for('pages.officer_dashboard') }}">{{ tr('nav_officer') }}</a>
+          {% elif current_user.role == 'admin' %}
+            <a class="ss-nav-link {% if request.endpoint == 'pages.admin_dashboard' %}active{% endif %}" href="{{ url_for('pages.admin_dashboard') }}">{{ tr('nav_admin') }}</a>
+            <a class="ss-nav-link {% if request.endpoint == 'pages.officer_dashboard' %}active{% endif %}" href="{{ url_for('pages.officer_dashboard') }}">{{ tr('nav_officer') }}</a>
+          {% endif %}
+        {% endif %}
+      </nav>
+
+      <div class="ss-nav-actions">
+        <select id="ss-lang-switch" class="ss-lang-select" aria-label="Select language">
+          <option value="en" {% if lang == 'en' %}selected{% endif %}>English</option>
+          <option value="hi" {% if lang == 'hi' %}selected{% endif %}>हिंदी</option>
+          <option value="te" {% if lang == 'te' %}selected{% endif %}>తెలుగు</option>
+        </select>
+        <button id="ss-theme-toggle" class="ss-icon-btn" type="button" title="Toggle dark mode" aria-label="Toggle dark mode">◐</button>
+        {% if current_user %}
+          <span class="ss-badge ss-badge-sage" title="{{ current_user.email }}">{{ current_user.role | title }}</span>
+          <button id="ss-logout-btn" class="ss-btn ss-btn-outline ss-btn-sm" type="button">{{ tr('nav_logout') }}</button>
+        {% else %}
+          <a class="ss-btn ss-btn-outline ss-btn-sm" href="{{ url_for('pages.login_page') }}">{{ tr('nav_login') }}</a>
+          <a class="ss-btn ss-btn-primary ss-btn-sm" href="{{ url_for('pages.register_page') }}">{{ tr('nav_register') }}</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="ss-footer">
+    <div class="ss-container ss-between">
+      <div>
+        <strong style="color:var(--ss-charcoal);">SevaSetu AI</strong> — {{ tr('principle') }}
+        <div class="ss-small ss-mt-1">Pre-submission validation assistant built for PS-INFRA-03. All seeded records and sample criteria are synthetic demonstration data.</div>
+      </div>
+      <div class="ss-small">
+        Never collects ATM PINs, UPI PINs, CVVs, or OTPs.
+      </div>
+    </div>
+  </footer>
+
+  <script>window.SS_I18N = {{ i18n_bundle | tojson }};</script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

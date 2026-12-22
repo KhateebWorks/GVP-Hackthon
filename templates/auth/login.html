@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Sign In | {{ app_name }}{% endblock %}
+{% block content %}
+<div class="ss-container ss-section" style="max-width:920px;">
+  <div class="ss-grid ss-grid-2" style="align-items:start;">
+    <div class="ss-card">
+      <h2>Sign In to SevaSetu AI</h2>
+      <p class="ss-small ss-muted ss-mt-1">Access your citizen applications, officer review queue, or admin rule studio.</p>
+
+      <div id="login-error" class="ss-alert ss-alert-error ss-hidden ss-mt-2"></div>
+
+      <form id="login-form" class="ss-mt-3">
+        <div class="ss-field">
+          <label class="ss-label" for="email">Email Address</label>
+          <input class="ss-input" id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.in">
+        </div>
+        <div class="ss-field">
+          <label class="ss-label" for="password">Password</label>
+          <input class="ss-input" id="password" name="password" type="password" required autocomplete="current-password" placeholder="••••••••">
+        </div>
+        <button class="ss-btn ss-btn-primary" style="width:100%;" type="submit">{{ tr('nav_login') }}</button>
+      </form>
+      <p class="ss-small ss-muted ss-mt-2">New citizen? <a href="{{ url_for('pages.register_page') }}">Create an applicant account</a>.</p>
+    </div>
+
+    <div class="ss-card-muted">
+      <span class="ss-badge ss-badge-amber">Synthetic Demo Accounts</span>
+      <h3 class="ss-mt-2" style="font-size:17px;">One-Click Demo Credentials</h3>
+      <p class="ss-small ss-muted ss-mt-1">Use any pre-seeded role below to test role-based access control end to end:</p>
+      <div class="ss-mt-2" style="display:flex; flex-direction:column; gap:10px;">
+        <button type="button" class="ss-btn ss-btn-outline ss-fill-cred" data-email="rajesh.demo@sevasetu.in" data-pw="Citizen@123" style="justify-content:space-between;">
+          <span><strong>Citizen</strong> (Rajesh Kumar)</span><span class="ss-mono ss-muted">rajesh.demo@sevasetu.in</span>
+        </button>
+        <button type="button" class="ss-btn ss-btn-outline ss-fill-cred" data-email="officer.edu@sevasetu.in" data-pw="Officer@123" style="justify-content:space-between;">
+          <span><strong>Officer</strong> (Scholarship Dept)</span><span class="ss-mono ss-muted">officer.edu@sevasetu.in</span>
+        </button>
+        <button type="button" class="ss-btn ss-btn-outline ss-fill-cred" data-email="admin@sevasetu.in" data-pw="Admin@123" style="justify-content:space-between;">
+          <span><strong>Administrator</strong></span><span class="ss-mono ss-muted">admin@sevasetu.in</span>
+        </button>
+      </div>
+      <div class="ss-alert ss-alert-sage ss-mt-3 ss-small" style="margin-bottom:0;">
+        Passwords are hashed with <code>scrypt</code> + 16-byte random salt. Sessions are HTTP-only and CSRF-protected.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll('.ss-fill-cred').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.getElementById('email').value = btn.dataset.email;
+    document.getElementById('password').value = btn.dataset.pw;
+  });
+});
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errBox = document.getElementById('login-error');
+  errBox.classList.add('ss-hidden');
+  try {
+    const res = await SevaSetu.api('/api/auth/login', {
+      method: 'POST',
+      body: {
+        email: document.getElementById('email').value,
+        password: document.getElementById('password').value
+      }
+    });
+    const nextUrl = new URLSearchParams(window.location.search).get('next');
+    window.location.href = (nextUrl && nextUrl.startsWith('/')) ? nextUrl : (res.redirect || '/dashboard');
+  } catch (err) {
+    errBox.textContent = err.message;
+    errBox.classList.remove('ss-hidden');
+  }
+});
+</script>
+{% endblock %}

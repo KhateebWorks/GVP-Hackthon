@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Administrator Console | {{ app_name }}{% endblock %}
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+{% endblock %}
+{% block content %}
+<div class="ss-container ss-section">
+  <div class="ss-between ss-mb-3">
+    <div>
+      <span class="ss-badge ss-badge-terracotta">System Administration</span>
+      <h1 class="ss-mt-1">SevaSetu AI Admin Console</h1>
+      <p class="ss-muted ss-mt-1">Live database metrics only — no fabricated statistics. Configure services, rules, test rules safely via the simulator, and review audit logs.</p>
+    </div>
+    <div class="ss-flex">
+      <a class="ss-btn ss-btn-outline ss-btn-sm" href="/api/admin/reports/export.csv">↓ Export CSV</a>
+      <a class="ss-btn ss-btn-primary ss-btn-sm" href="/api/admin/reports/export.pdf">↓ Export PDF Report</a>
+    </div>
+  </div>
+
+  <div class="ss-grid ss-grid-4 ss-mb-3" id="adm-kpis">
+    <div class="ss-kpi"><div class="ss-skeleton" style="height:62px;"></div></div>
+    <div class="ss-kpi"><div class="ss-skeleton" style="height:62px;"></div></div>
+    <div class="ss-kpi"><div class="ss-skeleton" style="height:62px;"></div></div>
+    <div class="ss-kpi"><div class="ss-skeleton" style="height:62px;"></div></div>
+  </div>
+
+  <div class="ss-stepper">
+    <button class="ss-step-tab active" data-atab="overview" type="button">Overview &amp; Charts</button>
+    <button class="ss-step-tab" data-atab="rules" type="button">Validation Rules &amp; Simulator</button>
+    <button class="ss-step-tab" data-atab="services" type="button">Services &amp; Fees</button>
+    <button class="ss-step-tab" data-atab="monitor" type="button">Banking &amp; Payments</button>
+    <button class="ss-step-tab" data-atab="users" type="button">Users &amp; Officers</button>
+    <button class="ss-step-tab" data-atab="audit" type="button">Audit Logs</button>
+  </div>
+
+  <section id="atab-overview">
+    <div class="ss-grid ss-grid-2 ss-mb-3">
+      <div class="ss-card"><h3 class="ss-mb-2">Service-wise Applications</h3><canvas id="chart-services" height="190"></canvas></div>
+      <div class="ss-card"><h3 class="ss-mb-2">Validation Error Categories</h3><canvas id="chart-categories" height="190"></canvas></div>
+    </div>
+    <div class="ss-card">
+      <h3 class="ss-mb-2">Flagged Applications Requiring Review</h3>
+      <div id="adm-flagged"></div>
+    </div>
+  </section>
+
+  <section id="atab-rules" class="ss-hidden">
+    <div class="ss-split" style="align-items:start;">
+      <div class="ss-card">
+        <h3 class="ss-mb-2">Active Configurable Rules</h3>
+        <div id="adm-rules-list"></div>
+      </div>
+      <div class="ss-card">
+        <span class="ss-badge ss-badge-amber">Dry-Run Sandbox</span>
+        <h3 class="ss-mt-1 ss-mb-2">Rule Simulator &amp; Builder</h3>
+        <p class="ss-small ss-muted ss-mb-2">Test a new rule against sample input before saving or activating it.</p>
+        <div class="ss-field"><label class="ss-label">Rule Code</label><input class="ss-input ss-mono" id="sim-code" value="DEMO_PIN_HYD"></div>
+        <div class="ss-grid ss-grid-2">
+          <div class="ss-field"><label class="ss-label">Service</label><select class="ss-select" id="sim-service"></select></div>
+          <div class="ss-field"><label class="ss-label">Field Name</label><input class="ss-input" id="sim-field" value="pin_code"></div>
+          <div class="ss-field"><label class="ss-label">Rule Type</label>
+            <select class="ss-select" id="sim-type">
+              <option value="regex">Regex</option>
+              <option value="range">Numeric Range</option>
+              <option value="custom_min_len">Min Length</option>
+            </select>
+          </div>
+          <div class="ss-field"><label class="ss-label">Severity</label>
+            <select class="ss-select" id="sim-sev"><option value="warning">warning</option><option value="error">error</option><option value="info">info</option></select>
+          </div>
+        </div>
+        <div class="ss-field"><label class="ss-label">Params JSON</label><input class="ss-input ss-mono" id="sim-params" value='{"pattern": "^500\\d{3}$"}'></div>
+        <div class="ss-field"><label class="ss-label">Explanation Message</label><input class="ss-input" id="sim-msg" value="Sample regional PIN check (starts with 500)."></div>
+        <div class="ss-field"><label class="ss-label">Sample Test Application JSON</label><textarea class="ss-textarea ss-mono" id="sim-sample" rows="4">{"full_name":"Rajesh Kumar","father_name":"Suresh Kumar","date_of_birth":"2004-06-15","email":"rajesh@example.in","phone":"9876543210","address":"Secunderabad, Hyderabad","pin_code":"110001","institution_name":"State College","course_name":"B.Tech","annual_income":"180000"}</textarea></div>
+        <div class="ss-flex">
+          <button type="button" class="ss-btn ss-btn-secondary" id="btn-run-sim">Simulate Rule (Dry Run)</button>
+          <button type="button" class="ss-btn ss-btn-primary" id="btn-save-rule">Save &amp; Activate Rule</button>
+        </div>
+        <div id="sim-output" class="ss-mt-2"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="atab-services" class="ss-card ss-hidden">
+    <h3 class="ss-mb-2">Service Configuration (Banking &amp; Fees)</h3>
+    <div id="adm-services-list"></div>
+  </section>
+
+  <section id="atab-monitor" class="ss-hidden">
+    <div class="ss-card ss-mb-3"><h3 class="ss-mb-2">Banking Verification Monitor (Masked)</h3><div id="adm-banking"></div></div>
+    <div class="ss-card"><h3 class="ss-mb-2">Payment Transactions</h3><div id="adm-payments"></div></div>
+  </section>
+
+  <section id="atab-users" class="ss-hidden">
+    <div class="ss-split" style="grid-template-columns:1.3fr 0.8fr; align-items:start;">
+      <div class="ss-card"><h3 class="ss-mb-2">Users, Applicants &amp; Officers</h3><div id="adm-users"></div></div>
+      <div class="ss-card">
+        <h3 class="ss-mb-2">Add Government Officer</h3>
+        <form id="adm-add-officer">
+          <div class="ss-field"><label class="ss-label">Full Name</label><input class="ss-input" id="off-name" required></div>
+          <div class="ss-field"><label class="ss-label">Email</label><input class="ss-input" id="off-email" type="email" required></div>
+          <div class="ss-field"><label class="ss-label">Department</label><select class="ss-select" id="off-dept"></select></div>
+          <div class="ss-field"><label class="ss-label">Temporary Password</label><input class="ss-input" id="off-pw" value="Officer@123" required></div>
+          <button class="ss-btn ss-btn-primary" type="submit">Create Officer Account</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section id="atab-audit" class="ss-card ss-hidden">
+    <h3 class="ss-mb-2">System Audit Trail (Sensitive Data Redacted)</h3>
+    <div id="adm-audit"></div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

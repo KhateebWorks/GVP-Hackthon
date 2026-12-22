@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}My Applications | {{ app_name }}{% endblock %}
+{% block content %}
+<div class="ss-container ss-section">
+  <div class="ss-between ss-mb-3">
+    <div>
+      <h1>{{ tr('nav_applications') }}</h1>
+      <p class="ss-muted ss-mt-1">Track draft, corrected, and submitted applications along with downloadable validation reports.</p>
+    </div>
+    <a class="ss-btn ss-btn-primary" href="{{ url_for('pages.services_page') }}">+ New Application</a>
+  </div>
+
+  <div class="ss-table-wrap">
+    <table class="ss-table">
+      <thead>
+        <tr>
+          <th>Reference</th>
+          <th>Service</th>
+          <th>Status</th>
+          <th>Readiness</th>
+          <th>Open Issues</th>
+          <th>Banking Status</th>
+          <th>Officer</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="apps-tbody">
+        <tr><td colspan="8"><div class="ss-skeleton" style="height:28px;"></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const tbody = document.getElementById('apps-tbody');
+  try {
+    const data = await SevaSetu.api('/api/applications');
+    if (!data.applications.length) {
+      tbody.innerHTML = '<tr><td colspan="8" class="ss-muted">No applications found. Start one from Public Services.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = data.applications.map(a => `
+      <tr>
+        <td><span class="ss-mono" style="font-weight:600;">${SevaSetu.escapeHtml(a.reference_no)}</span>${a.is_synthetic_demo ? ' <span class="ss-badge ss-badge-amber">Demo</span>' : ''}</td>
+        <td>${SevaSetu.escapeHtml(a.service_name)}</td>
+        <td>${SevaSetu.statusBadge(a.status)}</td>
+        <td><strong>${a.readiness_score}%</strong></td>
+        <td>${a.latest_issue_count}</td>
+        <td class="ss-small">${SevaSetu.escapeHtml(a.banking_status)}</td>
+        <td class="ss-small">${SevaSetu.escapeHtml(a.assigned_officer_name)}</td>
+        <td>
+          <div class="ss-flex" style="gap:6px;">
+            <a class="ss-btn ss-btn-primary ss-btn-sm" href="/applications/${a.id}">Open</a>
+            <a class="ss-btn ss-btn-outline ss-btn-sm" href="/api/applications/${a.id}/report.pdf">PDF</a>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="8" style="color:var(--ss-error);">${SevaSetu.escapeHtml(err.message)}</td></tr>`;
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Guided Scholarship Demo | {{ app_name }}{% endblock %}
+{% block content %}
+<div class="ss-container ss-section">
+  <div class="ss-between ss-mb-3">
+    <div>
+      <span class="ss-badge ss-badge-accent ss-badge-terracotta">PS-INFRA-03 • End-to-End 11-Step Walkthrough</span>
+      <h1 class="ss-mt-1">Scholarship Application Demonstration</h1>
+      <p class="ss-muted ss-mt-1">Every document and citizen record below is <strong>synthetic demonstration data</strong> created specifically to test SevaSetu AI end to end.</p>
+    </div>
+    <div class="ss-flex">
+      {% if current_user and current_user.role == 'applicant' %}
+        <button id="create-fresh-demo" class="ss-btn ss-btn-accent">+ Create Fresh Demo Draft</button>
+        {% if demo_app_id %}
+          <a class="ss-btn ss-btn-primary" href="/applications/{{ demo_app_id }}">Open Seeded SS-2026-DEMO01 →</a>
+        {% endif %}
+      {% else %}
+        <a class="ss-btn ss-btn-primary" href="{{ url_for('pages.login_page') }}">Sign In as Citizen to Run Demo →</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="ss-card ss-mb-3">
+    <h3 class="ss-mb-2">Download Synthetic Demo PDFs (For Testing Upload &amp; OCR)</h3>
+    <div class="ss-flex" style="flex-wrap:wrap;">
+      <a class="ss-btn ss-btn-secondary ss-btn-sm" href="/api/demo/sample-pdf/identity">↓ Identity Proof PDF ("Rajesh K.")</a>
+      <a class="ss-btn ss-btn-secondary ss-btn-sm" href="/api/demo/sample-pdf/income">↓ Income Certificate PDF (Expired Date)</a>
+      <a class="ss-btn ss-btn-secondary ss-btn-sm" href="/api/demo/sample-pdf/passbook">↓ Bank Passbook PDF (SBI / SBIN0001234)</a>
+    </div>
+  </div>
+
+  <div class="ss-grid ss-grid-3">
+    {% set steps = [
+      ('01', 'Select Service', 'Choose Scholarship Application with configurable demo fields, banking requirement, and optional ₹50 fee.'),
+      ('02', 'Enter Sample Errors', 'Pre-populated with missing Institution Name, wrong DOB format (15/06/2004), and unconfirmed bank branch.'),
+      ('03', 'Upload Synthetic PDFs', 'Identity Proof (Rajesh K.), Income Certificate (expired 2025-03-31), and Bank Passbook attached.'),
+      ('04', 'Run Hybrid Validation', 'Detects missing fields, format errors, OCR name mismatch, expired document, and banking gaps.'),
+      ('05', 'Explain Detected Issues', 'Displays rule code, certainty label (confirmed vs potential vs uncertain AI), and multilingual messages.'),
+      ('06', 'Applicant Confirmation', 'Accept, edit, or keep original with explicit confirmation — recorded with original & updated values.'),
+      ('07', 'Banking Validation', 'Runs IFSC lookup, masked display, account confirmation, OCR passbook match, and clearly labelled simulated check.'),
+      ('08', 'Readiness Report', 'Shows initial vs remaining issues, score breakdown, and downloadable PDF validation report.'),
+      ('09', 'Acknowledge & Submit', 'Applicant must explicitly acknowledge the validation summary before submitting to the officer queue.'),
+      ('10', 'Officer Review', 'Sign in as officer.edu@sevasetu.in to inspect originals, corrections, remarks, and decide.'),
+      ('11', 'Optional Payment Demo', 'Separate ₹50 Razorpay Test Mode checkout (success, failure, cancellation, idempotency, receipts).')
+    ] %}
+    {% for num, title, desc in steps %}
+    <div class="ss-card" style="padding:18px 20px;">
+      <span class="ss-badge ss-badge-forest">Step {{ num }}</span>
+      <h3 class="ss-mt-2" style="font-size:16px;">{{ title }}</h3>
+      <p class="ss-small ss-muted ss-mt-1" style="margin-bottom:0;">{{ desc }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const btn = document.getElementById('create-fresh-demo');
+if (btn) {
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    btn.textContent = 'Generating synthetic PDFs & draft...';
+    try {
+      const res = await SevaSetu.api('/api/demo/create-scholarship-draft', { method: 'POST' });
+      SevaSetu.toast(`Created ${res.reference_no}`, 'success');
+      window.location.href = res.redirect;
+    } catch (err) {
+      SevaSetu.toast(err.message, 'error');
+      btn.disabled = false;
+      btn.textContent = '+ Create Fresh Demo Draft';
+    }
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Officer Review Console | {{ app_name }}{% endblock %}
+{% block content %}
+<div class="ss-container ss-section">
+  <div class="ss-between ss-mb-3">
+    <div>
+      <span class="ss-badge ss-badge-forest">Government Authority Workspace</span>
+      <h1 class="ss-mt-1">Officer Review Console</h1>
+      <p class="ss-muted ss-mt-1">AI validation assists review only. You retain sole authority to request information, approve, or reject assigned applications.</p>
+    </div>
+  </div>
+
+  <div class="ss-grid ss-grid-4 ss-mb-3" id="off-kpis">
+    <div class="ss-kpi"><div class="ss-skeleton" style="height:60px;"></div></div>
+    <div class="ss-kpi"><div class="ss-skeleton" style="height:60px;"></div></div>
+    <div class="ss-kpi"><div class="ss-skeleton" style="height:60px;"></div></div>
+    <div class="ss-kpi"><div class="ss-skeleton" style="height:60px;"></div></div>
+  </div>
+
+  <div class="ss-split" style="grid-template-columns:1fr 1.25fr; align-items:start;">
+    <div class="ss-card">
+      <h3 class="ss-mb-2">Assigned Applications</h3>
+      <div id="off-list"><div class="ss-skeleton" style="height:180px;"></div></div>
+    </div>
+
+    <div class="ss-card" id="off-detail">
+      <p class="ss-muted ss-small">Select an assigned application from the left to inspect uploaded documents, AI validation history, applicant-confirmed corrections, and record an official decision.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/officer.js') }}"></script>
+{% endblock %}
