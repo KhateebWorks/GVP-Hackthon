@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block title %}{{ t('catalog_title') }} — SevaSetu AI{% endblock %}
 {% block content %}
-<section class="section">
+<section class="section section-pattern">
   <div class="container">
     <h1 class="section-title">{{ t('catalog_title') }}</h1>
     <p class="section-sub">{{ t('catalog_sub') }}</p>
 
-    <form method="get" id="catalog-filter-form" class="card" style="margin-bottom:1.75rem;display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
+    <form method="get" id="catalog-filter-form" class="card" style="margin-bottom:2rem;display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;border-radius:12px;padding:1.2rem 1.35rem;">
       <input type="text" name="q" id="catalog-search" value="{{ q }}" class="form-control" style="max-width:360px;" placeholder="{{ t('search_placeholder') }}">
       <select name="category" id="catalog-category-select" class="form-control" style="max-width:280px;">
         <option value="">{{ t('all_categories') }}</option>
@@ -14,7 +14,7 @@
           <option value="{{ c.slug }}" {% if selected_cat == c.slug %}selected{% endif %}>{{ tr_category(c).name }}</option>
         {% endfor %}
       </select>
-      <button type="submit" class="btn btn-navy">{{ t('btn_filter') }}</button>
+      <button type="submit" class="btn btn-primary">{{ t('btn_filter') }}</button>
       <a href="{{ url_for('public.services') }}" id="catalog-reset-btn" class="btn btn-outline">{{ t('btn_reset') }}</a>
     </form>
 
@@ -23,23 +23,40 @@
         {% set cat_tr = tr_category(c) %}
         {% set cat_services = services | selectattr('category_id', 'equalto', c.id) | list %}
         {% if cat_services %}
-          <section class="category-section" data-category="{{ c.slug }}" style="margin-bottom:2.25rem;{% if selected_cat and selected_cat != c.slug %}display:none;{% endif %}">
-            <div style="border-bottom:2px solid var(--border);padding-bottom:0.45rem;margin-bottom:1rem;">
-              <h2 style="margin:0;color:var(--navy);font-size:1.3rem;">{{ cat_tr.name }}</h2>
-              <p style="margin:0.2rem 0 0;color:var(--muted);font-size:0.88rem;">{{ cat_tr.description }}</p>
+          <section class="category-section" data-category="{{ c.slug }}" style="margin-bottom:2.75rem;{% if selected_cat and selected_cat != c.slug %}display:none;{% endif %}">
+            <div class="cat-header-row">
+              <div class="cat-icon-badge" aria-hidden="true">
+                {% if c.slug == 'certificates' %}
+                  <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+                {% elif c.slug == 'entrance-exams' %}
+                  <svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                {% elif c.slug == 'scholarships' %}
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                {% elif c.slug == 'recruitment' %}
+                  <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+                {% elif c.slug == 'banking' %}
+                  <svg viewBox="0 0 24 24"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2 20 7H4z"/></svg>
+                {% else %}
+                  <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                {% endif %}
+              </div>
+              <div>
+                <h2 style="margin:0;color:var(--heading-teal);font-size:1.35rem;font-weight:700;">{{ cat_tr.name }}</h2>
+                <p style="margin:0.15rem 0 0;color:var(--muted);font-size:0.9rem;">{{ cat_tr.description }}</p>
+              </div>
             </div>
-            <div class="grid grid-3">
+            <div class="grid grid-3" style="gap:1.5rem;">
               {% for svc in cat_services %}
                 {% set svc_tr = tr_service(svc) %}
                 <div class="card service-card" data-category="{{ c.slug }}" data-search="{{ (svc.name ~ ' ' ~ svc_tr.name ~ ' ' ~ svc.short_description ~ ' ' ~ svc_tr.short_description) | lower }}" style="display:flex;flex-direction:column;justify-content:space-between;">
                   <div>
-                    <span class="badge badge-indigo">{{ cat_tr.name }}</span>
-                    <h3 style="margin-top:0.55rem;">{{ svc_tr.name }}</h3>
+                    <span class="badge badge-teal">{{ cat_tr.name }}</span>
+                    <h3 style="margin-top:0.75rem;margin-bottom:0.5rem;">{{ svc_tr.name }}</h3>
                     <p>{{ svc_tr.short_description }}</p>
                     {% if svc_tr.eligibility_summary %}
-                      <p style="margin-top:0.55rem;font-size:0.82rem;"><strong>{{ t('lbl_eligibility') }}</strong> {{ svc_tr.eligibility_summary }}</p>
+                      <p style="margin-top:0.75rem;font-size:0.84rem;"><strong>{{ t('lbl_eligibility') }}</strong> {{ svc_tr.eligibility_summary }}</p>
                     {% endif %}
-                    <p style="margin-top:0.55rem;font-size:0.82rem;">
+                    <p style="margin-top:0.55rem;font-size:0.84rem;">
                       <strong>{{ t('lbl_required_docs') }}</strong>
                       {% set mand_docs = svc.doc_requirements | selectattr('is_mandatory') | list %}
                       {% if mand_docs %}
@@ -49,7 +66,7 @@
                       {% endif %}
                     </p>
                   </div>
-                  <div style="margin-top:1rem;display:flex;justify-content:space-between;align-items:center;">
+                  <div style="margin-top:1.35rem;display:flex;justify-content:space-between;align-items:center;padding-top:0.9rem;border-top:1px solid var(--border);">
                     <span style="font-size:0.78rem;color:var(--muted);">{{ t('lbl_rules') }} v{{ svc.current_version }}</span>
                     <a class="btn btn-primary btn-sm" href="{{ url_for('dashboard.new_application', service=svc.slug) }}">{{ t('btn_start_validation') }}</a>
                   </div>

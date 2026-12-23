@@ -1,15 +1,17 @@
-/* SevaSetu AI - Gov-Tech Design System (Navy / Indigo + Neutral + Teal) */
+/* SevaSetu AI - Modern Professional Gov-Tech Design System (#2A9D8F Teal) */
 :root {
-  --navy: #0f2544;
-  --navy-dark: #09172d;
-  --indigo: #1e3a8a;
-  --indigo-soft: #eef2ff;
-  --teal: #0d9488;
-  --teal-soft: #f0fdfa;
-  --bg: #f8fafc;
+  --navy: #0f2933;
+  --navy-dark: #091b22;
+  --indigo: #1b4d47;
+  --indigo-soft: #e6f4f1;
+  --teal: #2A9D8F;
+  --teal-dark: #218175;
+  --teal-soft: #edf7f6;
+  --heading-teal: #134e4a;
+  --bg: #f6f9f9;
   --surface: #ffffff;
-  --text: #0f172a;
-  --muted: #475569;
+  --text: #1e293b;
+  --muted: #64748b;
   --border: #e2e8f0;
   --success: #15803d;
   --success-bg: #dcfce7;
@@ -20,8 +22,8 @@
   --grey: #475569;
   --grey-bg: #e2e8f0;
   --radius: 12px;
-  --shadow: 0 4px 18px rgba(15, 37, 68, 0.06);
-  --shadow-lg: 0 12px 32px rgba(15, 37, 68, 0.1);
+  --shadow: 0 4px 18px rgba(15, 41, 51, 0.05);
+  --shadow-lg: 0 14px 32px rgba(15, 41, 51, 0.11);
 }
 
 /* Fitting Gov-Tech Theme Options */
@@ -65,26 +67,100 @@
 }
 .theme-select option { color: #0f172a; background: #fff; }
 
-/* Simpler Cover Page Helpers */
+/* Simpler Cover Page Hero with Semi-Transparent Gov-Tech Overlay */
 .hero-clean {
-  background: var(--navy);
+  position: relative;
+  background-color: var(--navy);
+  background-image:
+    linear-gradient(135deg, rgba(15, 41, 51, 0.86) 0%, rgba(27, 77, 71, 0.78) 55%, rgba(42, 157, 143, 0.70) 100%),
+    url('/static/images/hero-govtech.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   color: #fff;
-  padding: 5rem 0 4.5rem;
+  padding: 6.5rem 0 6rem;
   text-align: center;
   border-bottom: 4px solid var(--teal);
+  overflow: hidden;
 }
 .hero-clean h1 {
-  font-size: clamp(2.15rem, 4.2vw, 3.2rem);
-  line-height: 1.15;
-  margin: 0.85rem auto 1rem;
-  max-width: 760px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.25rem, 4.4vw, 3.35rem);
+  line-height: 1.13;
+  margin: 0.9rem auto 1.15rem;
+  max-width: 780px;
   letter-spacing: -0.025em;
+  color: #fff;
 }
 .hero-clean p.lead {
-  color: #e2e8f0;
-  font-size: 1.08rem;
-  margin: 0 auto 2rem;
-  max-width: 580px;
+  font-family: 'Manrope', sans-serif;
+  color: #e6f4f1;
+  font-size: 1.1rem;
+  line-height: 1.65;
+  margin: 0 auto 2.25rem;
+  max-width: 600px;
+}
+
+/* Subtle Geometric Dot Pattern for Page Sections */
+.section-pattern {
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(42, 157, 143, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Consistent Vector Icon Badge */
+.cat-icon-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--teal-soft);
+  color: var(--teal);
+  border: 1px solid rgba(42, 157, 143, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.cat-icon-badge svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cat-header-row {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.7rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Modern Professional Service Card Hover Lift */
+.service-card {
+  border-radius: 12px;
+  padding: 1.65rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.service-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(42, 157, 143, 0.45);
+}
+.service-card h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  color: var(--heading-teal);
+  font-size: 1.12rem;
+}
+.service-card p {
+  font-family: 'Manrope', sans-serif;
+  color: var(--muted);
+  line-height: 1.6;
 }
 .step-strip {
   display: grid;
@@ -137,11 +213,14 @@
 
 body {
   margin: 0;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background: var(--bg);
   color: var(--text);
-  line-height: 1.55;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, .brand, .section-title {
+  font-family: 'Space Grotesk', 'Manrope', sans-serif;
 }
 
 a { color: var(--indigo); text-decoration: none; }
@@ -247,9 +326,9 @@ a:hover { text-decoration: underline; }
   line-height: 1.25;
 }
 .btn-primary { background: var(--teal); color: #fff; }
-.btn-primary:hover { background: #0f766e; }
+.btn-primary:hover { background: var(--teal-dark); }
 .btn-navy { background: var(--navy); color: #fff; }
-.btn-navy:hover { background: var(--indigo); }
+.btn-navy:hover { background: var(--teal-dark); }
 .btn-outline { background: transparent; border-color: var(--border); color: var(--text); }
 .btn-outline:hover { background: #f1f5f9; }
 .btn-outline-light { background: transparent; border-color: rgba(255,255,255,0.35); color: #fff; }
@@ -327,13 +406,15 @@ a:hover { text-decoration: underline; }
 }
 
 /* Sections */
-.section { padding: 3.25rem 0; }
+.section { padding: 3.75rem 0; }
 .section-alt { background: #fff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .section-title {
-  font-size: 1.65rem;
-  margin: 0 0 0.4rem;
-  color: var(--navy);
-  letter-spacing: -0.01em;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 1.75rem;
+  margin: 0 0 0.45rem;
+  color: var(--heading-teal);
+  letter-spacing: -0.015em;
 }
 .section-sub {
   color: var(--muted);
