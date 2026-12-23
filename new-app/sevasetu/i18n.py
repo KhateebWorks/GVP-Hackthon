@@ -91,8 +91,8 @@ DEFAULT_TRANSLATIONS = {
         "ai_pending": "Pending",
         "ai_current": "Current:",
         "ai_doc_value": "Document Value",
-        "btn_accept_suggested": "Accept Suggested Value",
-        "btn_keep_existing": "Keep Existing Value",
+        "btn_accept_suggested": "Use Document Value",
+        "btn_keep_existing": "Keep My Entry",
         "btn_save_manual": "Save Manual Edit",
         "ph_custom_value": "Enter custom value",
         "ai_no_suggestions": "No pending correction suggestions.",
@@ -193,8 +193,8 @@ DEFAULT_TRANSLATIONS = {
         "ai_pending": "పెండింగ్‌లో ఉన్నాయి",
         "ai_current": "ప్రస్తుత విలువ:",
         "ai_doc_value": "పత్రం విలువ",
-        "btn_accept_suggested": "సూచించిన విలువను ఆమోదించండి",
-        "btn_keep_existing": "ప్రస్తుత విలువను ఉంచండి",
+        "btn_accept_suggested": "పత్రం విలువను ఉపయోగించండి",
+        "btn_keep_existing": "నా నమోదును ఉంచండి",
         "btn_save_manual": "స్వయంగా సవరించి సేవ్ చేయండి",
         "ph_custom_value": "కొత్త విలువను నమోదు చేయండి",
         "ai_no_suggestions": "పెండింగ్‌లో ఉన్న సవరణ సూచనలు ఏవీ లేవు.",
@@ -295,8 +295,8 @@ DEFAULT_TRANSLATIONS = {
         "ai_pending": "लंबित",
         "ai_current": "वर्तमान मान:",
         "ai_doc_value": "दस्तावेज़ मान",
-        "btn_accept_suggested": "सुझाया गया मान स्वीकार करें",
-        "btn_keep_existing": "मौजूदा मान रखें",
+        "btn_accept_suggested": "दस्तावेज़ मान का उपयोग करें",
+        "btn_keep_existing": "मेरी प्रविष्टि रखें",
         "btn_save_manual": "मैन्युअल संपादन सहेजें",
         "ph_custom_value": "कस्टम मान दर्ज करें",
         "ai_no_suggestions": "कोई लंबित सुधार सुझाव नहीं है।",
@@ -763,19 +763,59 @@ def translate_doc_name(doc_req, lang: str | None = None) -> str:
     return doc_req.display_name
 
 
+FIELD_NAME_TRANSLATIONS = {
+    "full_name": {"en": "Full Name", "te": "పూర్తి పేరు", "hi": "पूरा नाम"},
+    "father_name": {"en": "Father's Name", "te": "తండ్రి పేరు", "hi": "पिता का नाम"},
+    "dob": {"en": "Date of Birth", "te": "పుట్టిన తేదీ", "hi": "जन्म तिथि"},
+    "gender": {"en": "Gender", "te": "లింగం", "hi": "लिंग"},
+    "mobile": {"en": "Mobile Number", "te": "మొబైల్ నంబర్", "hi": "मोबाइल नंबर"},
+    "email": {"en": "Email Address", "te": "ఇమెయిల్ చిరునామా", "hi": "ईमेल पता"},
+    "address": {"en": "Address", "te": "చిరునామా", "hi": "पता"},
+    "pin_code": {"en": "PIN Code", "te": "పిన్ కోడ్", "hi": "पिन कोड"},
+    "category": {"en": "Category", "te": "వర్గం", "hi": "श्रेणी"},
+    "institution_name": {"en": "Institution Name", "te": "సంస్థ పేరు", "hi": "संस्थान का नाम"},
+    "annual_income": {"en": "Annual Income", "te": "వార్షిక ఆదాయం", "hi": "वार्षिक आय"},
+    "account_holder_name": {"en": "Account Holder Name", "te": "ఖాతాదారుని పేరు", "hi": "खाताधारक का नाम"},
+    "account_number": {"en": "Account Number", "te": "ఖాతా సంఖ్య", "hi": "खाता संख्या"},
+    "ifsc_code": {"en": "IFSC Code", "te": "IFSC కోడ్", "hi": "IFSC कोड"},
+    "bank_name": {"en": "Bank Name", "te": "బ్యాంక్ పేరు", "hi": "बैंक का नाम"},
+}
+
+
 def translate_suggestion(s, lang: str | None = None) -> dict:
+    """Return simple, jargon-free explanation & title in English, Telugu, or Hindi."""
     lang = lang or get_current_lang()
-    reason = s.reason or ""
-    if lang == "en":
-        return {"title": f"{s.field_key.replace('_', ' ').title()} — {s.error_type.replace('_', ' ').title()}", "reason": reason}
+    fk = s.field_key or ""
+    field_info = FIELD_NAME_TRANSLATIONS.get(fk, {})
+    field_lbl = field_info.get(lang) or fk.replace("_", " ").title()
+    doc_name = s.source_document or (
+        "document" if lang == "en" else ("పత్రం" if lang == "te" else "दस्तावेज़")
+    )
+    is_review = "review" in (s.error_type or "")
+
     if lang == "te":
-        err_lbl = "సమీక్ష అవసరం" if "review" in s.error_type else "సరిపోలలేదు"
-        reason_tr = _translate_reason_suffix(reason, lang)
-        if reason_tr == reason:
-            reason_tr = f"దరఖాస్తు విలువ '{s.current_value}' మరియు {s.source_document} లోని విలువ '{s.suggested_value}' మధ్య తేడా గుర్తించబడింది. దయచేసి మీ అసలు పత్రంతో సరిచూసుకోండి."
-        return {"title": f"{s.field_key.replace('_', ' ').title()} — {err_lbl}", "reason": reason_tr}
-    err_lbl = "समीक्षा आवश्यक" if "review" in s.error_type else "मेल नहीं खाता"
-    reason_tr = _translate_reason_suffix(reason, lang)
-    if reason_tr == reason:
-        reason_tr = f"आवेदन मान '{s.current_value}' और {s.source_document} के मान '{s.suggested_value}' के बीच अंतर पाया गया। कृपया अपने मूल दस्तावेज़ से पुष्टि करें।"
-    return {"title": f"{s.field_key.replace('_', ' ').title()} — {err_lbl}", "reason": reason_tr}
+        title = f"{field_lbl} — {'దయచేసి సరిచూసుకోండి' if is_review else 'సరిపోలలేదు'}"
+        msg = (
+            f"మీరు నమోదు చేసిన {field_lbl} మీ {doc_name} లోని విలువతో కొంచెం భిన్నంగా ఉంది. దయచేసి ఏది సరైనదో నిర్ధారించండి."
+            if is_review
+            else f"మీరు నమోదు చేసిన {field_lbl} మీ {doc_name} లోని విలువతో సరిపోలడం లేదు."
+        )
+        return {"title": title, "reason": msg}
+
+    if lang == "hi":
+        title = f"{field_lbl} — {'कृपया जांचें' if is_review else 'मेल नहीं खाता'}"
+        msg = (
+            f"आपके द्वारा दर्ज किया गया {field_lbl} आपके {doc_name} में पाए गए मान से थोड़ा अलग है। कृपया पुष्टि करें कि कौन सा सही है।"
+            if is_review
+            else f"आपके द्वारा दर्ज किया गया {field_lbl} आपके {doc_name} में पाए गए मान से मेल नहीं खाता।"
+        )
+        return {"title": title, "reason": msg}
+
+    # English (jargon-free!)
+    title = f"{field_lbl} — {'Please Review' if is_review else 'Mismatch'}"
+    msg = (
+        f"The {field_lbl} you entered looks slightly different from the one found in your {doc_name}. Please check which one is correct."
+        if is_review
+        else f"The {field_lbl} you entered does not match the one found in your {doc_name}."
+    )
+    return {"title": title, "reason": msg}

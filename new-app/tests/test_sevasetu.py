@@ -291,6 +291,35 @@ def test_catalog_language_sync_and_exclusive_filtering(client):
     assert "పుట్టిన తేదీ" in ai_res["answer"]
 
 
+def test_simplified_correction_assistant_messages():
+    from types import SimpleNamespace
+    from sevasetu.i18n import translate, translate_suggestion
+
+    s = SimpleNamespace(
+        field_key="dob",
+        error_type="date_of_birth_mismatch",
+        source_document="Birth Certificate (birth.pdf)",
+        current_value="15-05-2005",
+        suggested_value="15-06-2005",
+        reason="canonical field alias v1",
+    )
+    en_tr = translate_suggestion(s, "en")
+    assert en_tr["reason"] == "The Date of Birth you entered does not match the one found in your Birth Certificate (birth.pdf)."
+    assert "canonical" not in en_tr["reason"].lower()
+    assert "alias" not in en_tr["reason"].lower()
+
+    te_tr = translate_suggestion(s, "te")
+    assert "పుట్టిన తేదీ" in te_tr["reason"] and "సరిపోలడం లేదు" in te_tr["reason"]
+
+    hi_tr = translate_suggestion(s, "hi")
+    assert "जन्म तिथि" in hi_tr["reason"] and "मेल नहीं खाता" in hi_tr["reason"]
+
+    assert translate("btn_accept_suggested", "en") == "Use Document Value"
+    assert translate("btn_keep_existing", "en") == "Keep My Entry"
+    assert translate("btn_accept_suggested", "te") == "పత్రం విలువను ఉపయోగించండి"
+    assert translate("btn_keep_existing", "hi") == "मेरी प्रविष्टि रखें"
+
+
 def test_pdf_report_download_and_admin_rbac(client, app):
     # Citizen blocked from admin
     _login(client, "demo@sevasetu.ai", "Demo@123")
