@@ -32,6 +32,12 @@
           <a href="{{ url_for('public.set_language', lang_code='te') }}" class="{% if current_lang == 'te' %}active{% endif %}">తెలుగు</a>
           <a href="{{ url_for('public.set_language', lang_code='hi') }}" class="{% if current_lang == 'hi' %}active{% endif %}">हिन्दी</a>
         </div>
+        <select id="theme-switcher" class="theme-select" title="Theme" aria-label="Theme">
+          <option value="navy">Navy &amp; Teal</option>
+          <option value="emerald">Emerald Civic</option>
+          <option value="indigo">Royal Indigo</option>
+          <option value="slate">Slate &amp; Amber</option>
+        </select>
         {% if current_user.is_authenticated %}
           <a class="btn btn-outline-light btn-sm" href="{{ url_for('auth.settings') }}">{{ current_user.full_name.split()[0] }}</a>
           <a class="btn btn-primary btn-sm" href="{{ url_for('auth.logout') }}">{{ t('nav_logout') }}</a>

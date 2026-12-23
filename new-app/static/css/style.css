@@ -24,6 +24,115 @@
   --shadow-lg: 0 12px 32px rgba(15, 37, 68, 0.1);
 }
 
+/* Fitting Gov-Tech Theme Options */
+[data-theme="emerald"] {
+  --navy: #0c3b2e;
+  --navy-dark: #07261d;
+  --indigo: #14532d;
+  --indigo-soft: #ecfdf5;
+  --teal: #10b981;
+  --teal-soft: #ecfdf5;
+  --bg: #f6faf8;
+}
+[data-theme="indigo"] {
+  --navy: #1e1b4b;
+  --navy-dark: #131130;
+  --indigo: #3730a3;
+  --indigo-soft: #eef2ff;
+  --teal: #0284c7;
+  --teal-soft: #f0f9ff;
+  --bg: #f8f9fc;
+}
+[data-theme="slate"] {
+  --navy: #1f2937;
+  --navy-dark: #111827;
+  --indigo: #334155;
+  --indigo-soft: #f1f5f9;
+  --teal: #d97706;
+  --teal-soft: #fffbeb;
+  --bg: #fafaf9;
+}
+
+.theme-select {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.22);
+  border-radius: 8px;
+  padding: 0.25rem 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.theme-select option { color: #0f172a; background: #fff; }
+
+/* Simpler Cover Page Helpers */
+.hero-clean {
+  background: var(--navy);
+  color: #fff;
+  padding: 5rem 0 4.5rem;
+  text-align: center;
+  border-bottom: 4px solid var(--teal);
+}
+.hero-clean h1 {
+  font-size: clamp(2.15rem, 4.2vw, 3.2rem);
+  line-height: 1.15;
+  margin: 0.85rem auto 1rem;
+  max-width: 760px;
+  letter-spacing: -0.025em;
+}
+.hero-clean p.lead {
+  color: #e2e8f0;
+  font-size: 1.08rem;
+  margin: 0 auto 2rem;
+  max-width: 580px;
+}
+.step-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem;
+  text-align: center;
+}
+.step-num {
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 0.75rem;
+  border-radius: 50%;
+  background: var(--teal-soft);
+  color: var(--teal);
+  font-weight: 800;
+  font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--teal);
+}
+.cat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+}
+.cat-chip {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.55rem 1.15rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--navy);
+  box-shadow: var(--shadow);
+  transition: all 0.15s ease;
+}
+.cat-chip:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+@media (max-width: 640px) {
+  .step-strip { grid-template-columns: 1fr; gap: 1.5rem; }
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 
 body {

@@ -1,5 +1,27 @@
-// SevaSetu AI - Frontend Helpers & Multilingual AI Assistant Widget
+// SevaSetu AI - Frontend Helpers, Theme Switcher & Multilingual AI Assistant Widget
+(function () {
+  const savedTheme = localStorage.getItem("sevasetu-theme");
+  if (savedTheme && savedTheme !== "navy") {
+    document.documentElement.setAttribute("data-theme", savedTheme);
+  }
+})();
+
 document.addEventListener("DOMContentLoaded", () => {
+  const themeSel = document.getElementById("theme-switcher");
+  if (themeSel) {
+    const cur = localStorage.getItem("sevasetu-theme") || "navy";
+    themeSel.value = cur;
+    themeSel.addEventListener("change", () => {
+      const val = themeSel.value;
+      localStorage.setItem("sevasetu-theme", val);
+      if (val === "navy") {
+        document.documentElement.removeAttribute("data-theme");
+      } else {
+        document.documentElement.setAttribute("data-theme", val);
+      }
+    });
+  }
+
   const fab = document.getElementById("assistant-fab");
   const panel = document.getElementById("assistant-panel");
   const closeBtn = document.getElementById("assistant-close");
